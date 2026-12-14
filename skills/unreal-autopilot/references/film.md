@@ -1,0 +1,48 @@
+# From level to film
+
+The user presses Render, unless they clearly ask you to. A 4K render uses the whole computer for an hour or more.
+
+## Design the shots
+
+- The first seconds decide. Start with the strongest view or a reveal: a cloud slides away, the camera rises over a ridge.
+- One movement per shot: push, rise, glide, or a still camera with a slow zoom. 3 to 6 seconds each.
+- Change scale between shots: wide, low in the grass, over the water, close on flowers, mountain, rising wide.
+- Move slowly near the ground. Fast only for one dive.
+- Focus tells the story: start on a near stem, pull to the distance. 20 to 24 mm for space, 45 mm and longer for mountains.
+- Tiny handheld movement (0.05 to 0.15 degrees) near the ground, none in the air.
+- Match the user's own screenshots when they send some. Keep every shot they have: only add, and let them choose after rendering.
+
+## Build
+
+1. Copy `film/shots_example.py` into the project as `shots.py` and fill it in. Poses are x, y, z, pitch, yaw.
+2. Look for the end of the terrain, outside Unreal: `python film/edge_check.py shots.py height.png --world 8000 --height 2400 --water 100.8 --trees trees.png`. Anything near must be reframed. A few percent beyond 3 km is usually a distant island; check it in a picture.
+3. `ue.py py film/build_reel.py shots.py`. It remakes all tracks, so edits made by hand in the sequence are lost; change the list instead. It refuses a sequence it did not make, unless you add `--replace`.
+4. Optional opening cloud: `ue.py py film/make_cloud.py /Game/Cinematics/M_OpeningCloud -46 78` (camera pitch and yaw), then set `CLOUD` in the shot list and build again.
+5. Look at the start, middle and end of every shot: `ue.py frame N`, then `ue.py shot`.
+
+`create_camera` leaves keys for lens, focus and aperture at the playhead, which make the lens drift during the shot. `build_reel.py` removes them. Do the same if you write your own.
+
+Sound: one audio track per sound. Ask the user about music. You cannot hear it, so say that the levels are not checked.
+
+## Render settings
+
+`ue.py py film/make_render_presets.py shots.py` saves `MRQ_Draft` (1080p, 4 samples) and `MRQ_4K` (3840 x 2160, 8 samples), fills the queue and keeps a copy as `MRQ_Queue`. It starts nothing.
+
+| Setting | Value | Why |
+|---|---|---|
+| Game Overrides, grass and view distance scale | **1** | The default 50 grows grass on the whole map and fills all memory |
+| Flush Grass Streaming | On | Grass is meant to be complete in every frame |
+| Cinematic quality switch | Off | It also raises view distance and PCG. `film_quality.py` lists safer values |
+| Anti-aliasing | TSR, 1 spatial, 8 temporal samples | Clean leaves, and motion blur from real sub-frames |
+| TSR history | 100 % | 200 % made far trees sparkle more and costs memory |
+| Warm-up | 60 engine and 32 render frames | Mist, light and wind settle before each shot |
+| Path tracing | Never with dense foliage | It hung the graphics card |
+| Output | PNG frames, WAV, MP4 | Finished frames are kept if a render stops |
+
+Reference point: 8 km forest, 4K, 8 samples, 16 GB card: about 10 GB of graphics memory in stills, 2 to 3 s per frame.
+
+Tell the user: **Window, Cinematics, Movie Render Queue**. Tick the Draft job, untick the 4K job, press **Render (Local)**. Watch the draft, then do 4K. Jobs they add by hand use basic settings, not these presets. During the render: no other heavy programs, and no second view of the level (camera preview, second viewport), which smears wind-animated trees.
+
+## Check a finished render
+
+Use `ffprobe` on the MP4 for size, frame rate and length. Make a sheet of one frame per second. Look at moving parts for flicker, popping grass, ghost trees and jumps at cuts. Judge noise on the PNG frames, not on the compressed video.

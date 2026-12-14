@@ -1,0 +1,14 @@
+{
+  "name": "unreal-autopilot",
+  "description": "Unreal Autopilot: Claude works in your running Unreal Editor, from empty level to 4K film.",
+  "owner": { "name": "nnlgsakib", "url": "https://github.com/nnlgsakib" },
+  "plugins": [
+    {
+      "name": "unreal-autopilot",
+      "source": "./",
+      "description": "Landscapes, materials, PCG forests, grass, wind, sunset light, Sequencer reels and 4K render presets in a live Unreal Engine 5.8 editor, with MCP connection and Python bridge.",
+      "category": "development",
+      "tags": ["unreal-engine", "ue5", "mcp", "pcg", "cinematic"]
+    }
+  ]
+}

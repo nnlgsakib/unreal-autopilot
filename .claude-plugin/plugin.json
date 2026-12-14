@@ -1,0 +1,12 @@
+{
+  "name": "unreal-autopilot",
+  "displayName": "Unreal Autopilot",
+  "version": "0.1.0",
+  "description": "Claude builds, fixes and films scenes in your running Unreal Engine 5.8 editor: landscapes, materials, PCG forests, grass, wind, sunset light, Sequencer reels and 4K render presets. Includes the MCP connection, a Python bridge and ready-made scripts.",
+  "author": { "name": "nnlgsakib", "url": "https://github.com/nnlgsakib" },
+  "homepage": "https://github.com/nnlgsakib/unreal-autopilot",
+  "repository": "https://github.com/nnlgsakib/unreal-autopilot",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/nnlgsakib/unreal-autopilot/blob/main/PRIVACY.md",
+  "keywords": ["unreal-engine", "ue5", "mcp", "landscape", "gaea", "pcg", "nanite", "sequencer", "movie-render-queue", "cinematic"]
+}

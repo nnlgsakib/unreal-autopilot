@@ -1,0 +1,77 @@
+"""Saves two render presets (Draft 1080p and 4K) next to the sequence and fills the Movie Render Queue. It never starts a render.
+
+python ue.py py make_render_presets.py <shots.py>
+Needs the Movie Render Queue plugin ("MovieRenderPipeline"). Run it again after every editor restart: the queue window starts empty.
+"""
+import os
+import sys
+
+import unreal as u
+
+ground = lambda x, y: 0.0   # poses do not matter here
+ahead = lambda p, yaw, d: p
+on_ground = lambda p, up, pitch, yaw: (*p, up, pitch, yaw)
+exec(compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec"))   # SEQUENCE, MAP, FPS
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "film_quality.py"), encoding="utf-8").read())   # CINE
+P, REEL = SEQUENCE.rsplit("/", 1)
+OUT = u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()) + "MovieRenders/"
+result = []
+tools = u.AssetToolsHelpers.get_asset_tools()
+presets = {}
+for name, w, h, samples in (("MRQ_Draft", 1920, 1080, 4), ("MRQ_4K", 3840, 2160, 8)):
+    path = P + "/" + name
+    c = u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else tools.create_asset(name, P, u.MoviePipelinePrimaryConfig, None)
+    get = c.find_or_add_setting_by_class
+    o = get(u.MoviePipelineOutputSetting)
+    o.output_directory = u.DirectoryPath(OUT + name)
+    o.file_name_format = "reel.{frame_number}"
+    o.output_resolution = u.IntPoint(w, h)
+    o.use_custom_frame_rate, o.output_frame_rate = True, u.FrameRate(FPS, 1)
+    o.override_existing_output = True
+    get(u.MoviePipelineDeferredPassBase)   # never path tracing: heavy foliage can hang the graphics card
+    get(u.MoviePipelineImageSequenceOutput_PNG).write_alpha = False
+    get(u.MoviePipelineWaveOutput)
+    get(u.MoviePipelineMP4EncoderOutput).constant_rate_factor = 16
+    a = get(u.MoviePipelineAntiAliasingSetting)
+    a.spatial_sample_count, a.temporal_sample_count = 1, samples
+    a.override_anti_aliasing, a.anti_aliasing_method = True, u.AntiAliasingMethod.AAM_TSR
+    # Warm-up frames are rendered, so mist, light and wind have settled on the first frame of every shot.
+    a.engine_warm_up_count, a.render_warm_up_count, a.render_warm_up_frames = 60, 32, True
+    g = get(u.MoviePipelineGameOverrideSetting)
+    # The engine's one-click cinematic switch also raises view distance and PCG quality, so film_quality.py lists the values instead.
+    g.cinematic_quality_settings = False
+    g.texture_streaming = u.MoviePipelineTextureStreamingMethod.NONE
+    g.use_lod_zero = False
+    g.use_high_quality_shadows = False
+    # The defaults here are 50, which grows grass on the whole map and fills all memory.
+    g.override_view_distance_scale, g.view_distance_scale = True, 1
+    g.override_grass_cull_distance_scale, g.grass_cull_distance_scale = True, 1.0
+    g.flush_grass_streaming = True
+    v = get(u.MoviePipelineConsoleVariableSetting)
+    for k, x in CINE.items():
+        v.add_or_update_console_variable(k, x)
+    presets[name] = c
+    result.append("preset %s saved=%s samples=%d" % (path, u.EditorAssetLibrary.save_asset(path, False), samples))
+
+q = u.get_editor_subsystem(u.MoviePipelineQueueSubsystem).get_queue()
+for j in list(q.get_jobs()):
+    if str(j.job_name).startswith(REEL + " "):   # other people's jobs stay
+        q.delete_job(j)
+# The draft job is switched off; tick it and untick the other for a quick test.
+for name, on in (("MRQ_Draft", False), ("MRQ_4K", True)):
+    j = q.allocate_new_job(u.MoviePipelineExecutorJob)
+    j.job_name = REEL + " " + name[4:]
+    j.map = u.SoftObjectPath(MAP + "." + MAP.rsplit("/", 1)[1])
+    j.sequence = u.SoftObjectPath(SEQUENCE + "." + REEL)
+    j.set_graph_preset(None)
+    j.set_preset_origin(presets[name])
+    j.set_is_enabled(on)
+for j in q.get_jobs():
+    r = j.get_configuration().find_setting_by_class(u.MoviePipelineOutputSetting).output_resolution
+    result.append("job %s enabled=%s %dx%d" % (j.job_name, j.is_enabled(), r.x, r.y))
+
+# Keep a copy of the queue, so it can be loaded again after a restart.
+QP = P + "/MRQ_Queue"
+qa = u.load_asset(QP) if u.EditorAssetLibrary.does_asset_exist(QP) else tools.create_asset("MRQ_Queue", P, u.MoviePipelineQueue, None)
+qa.copy_from(q)
+result.append("queue copy %s saved=%s" % (QP, u.EditorAssetLibrary.save_asset(QP, False)))

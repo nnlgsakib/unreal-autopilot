@@ -1,0 +1,69 @@
+---
+name: unreal-autopilot
+description: Drives a live Unreal Engine 5.8+ editor from empty level to finished film through MCP, a Python bridge and ready-made scripts. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, or the editor crashed or ran out of memory. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
+license: MIT
+---
+
+# Unreal Autopilot
+
+You operate a running Unreal Editor, and you check your own work by looking at pictures of it.
+`SCRIPTS` below means the `scripts` folder next to this file. Use its absolute path.
+
+## Start of every session
+
+1. Run `python SCRIPTS/ue.py status`. It shows: editor running, MCP answering, current level, newest log, bridge on, **render running**.
+2. Not answering: read `references/setup.md`. More than one editor open: ask the user to close one, they fight over port 8000.
+3. **Render running: hands off.** Only read-only calls, and work outside Unreal, until it ends.
+4. Read the project's own notes (`AGENTS.md`, `CLAUDE.md`), then look at the level before you change it.
+5. The editor may hold its own guides: `AgentSkillToolset.ListSkills`, then `GetSkills` for what fits (PCG, Niagara, lighting, materials).
+
+## Four ways to act. Take the first that fits
+
+| Way | Good for | How |
+|---|---|---|
+| MCP tool | One action or question | `call_tool`, or `ue.py call TOOLSET TOOL JSON` |
+| Sandbox script | Many tool calls in one go | `ProgrammaticToolset.execute_tool_script`, or `ue.py script FILE JSON` |
+| Bridge | Full `unreal` Python: materials, Sequencer, render settings, screenshots, console | `ue.py bridge` once, then `ue.py py FILE`, `console`, `frame`, `shot` |
+| Editor window | Only what nothing else can do, like the landscape import panel | `SlateInspectorToolset` |
+
+If the MCP tools are missing from your session but `ue.py status` says MCP answers, do not wait for a restart: `ue.py` talks to Unreal by itself.
+Tool map and input traps: `references/control.md`.
+
+## The loop
+
+1. **Look.** Picture and current values first. Dump a material's wiring before editing it (`world/material_dump.py`).
+2. **Save.** Copy the asset file or save the level. Undo does not cover everything.
+3. **Change one thing**, in a script that can run twice without harm: mark what you create, and delete your own marked things first.
+4. **Read the answer.** Anything but clear success is a stop. Read the value back. Search the log for `Error` and `Failed to compile`.
+5. **Look again** from the same camera, next to the old picture (`film/pictures.py sheet`). For video, also check it moving: flicker, popping and ghosting do not show in stills.
+6. Keep or restore, then save. Write facts worth knowing into the project's notes, so the next session does not have to learn them again.
+
+Find the cause before you tune. Switch suspects off one at a time (sun, specular, wind, motion blur, anti-aliasing) and measure.
+
+## Rules that prevent disasters
+
+- Ask before: editing `.uproject` or config files, restarting the editor, downloading or installing assets, deleting work, starting a render, anything that costs money.
+- Never edit the user's bought or Fab originals. Duplicate into the project folder and edit the copy.
+- Never invent meshes. If something is missing, say exactly what to get, with the Fab link a tool returned.
+- Save before Play mode, big PCG builds, level reloads and landscape work. Check free memory before big builds.
+- Do not run normal PCG grass over kilometres, do not render with Path Tracing over dense Nanite foliage, and never leave Movie Render Queue's grass distance scale at its default of 50. Each of these crashed an editor or filled 64 GB of memory.
+- A tool that opens a pop-up window blocks every call until someone clicks it. Tell the user where to click.
+- Put temporary console values back (`ue.py quality off`).
+- Say what was checked and what was not. "Looks right in a still" is not "works in motion".
+
+## Which guide to read
+
+| Task | Read | Scripts |
+|---|---|---|
+| Connect, launch, after a restart | `references/setup.md` | `ue.py` |
+| Calling tools, screenshots, window control, Fab | `references/control.md` | `ue.py`, `bridge.py` |
+| Terrain, ground material, water, sun, fog, colour | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
+| Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
+| Camera shots, reel, sound, render | `references/film.md` | `film/` |
+| Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
+
+## Order for a whole scene
+
+Maps, landscape, **height check by traces**, material, water, light and camera, plants, wind and mist, colour, shots, render presets. Do not start a step before the check of the last one passes. Match a reference picture in this order: skyline, waterline, light direction, exposure, forest cover, foreground.
+
+When the user is not technical: short numbered steps, exact button names, one decision at a time, and a picture of the result.
