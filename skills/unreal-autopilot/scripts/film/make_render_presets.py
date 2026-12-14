@@ -1,6 +1,7 @@
 """Saves two render presets (Draft 1080p and 4K) next to the sequence and fills the Movie Render Queue. It never starts a render.
 
-python ue.py py make_render_presets.py <shots.py>
+python ue.py py make_render_presets.py <shots.py> [FRAME]
+FRAME continues a stopped 4K render from that frame and adds a small job for the sound of the whole film. Use the first frame of a shot.
 Needs the Movie Render Queue plugin ("MovieRenderPipeline"). Run it again after every editor restart: the queue window starts empty.
 """
 import os
@@ -13,6 +14,9 @@ ahead = lambda p, yaw, d: p
 on_ground = lambda p, up, pitch, yaw: (*p, up, pitch, yaw)
 exec(compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec"))   # SEQUENCE, MAP, FPS
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "film_quality.py"), encoding="utf-8").read())   # CINE
+START = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+END = u.load_asset(SEQUENCE).get_playback_end()
+assert 0 <= START < END, "the sequence ends at frame %d" % (END - 1)
 P, REEL = SEQUENCE.rsplit("/", 1)
 OUT = u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()) + "MovieRenders/"
 result = []
@@ -31,7 +35,10 @@ for name, w, h, samples in (("MRQ_Draft", 1920, 1080, 4), ("MRQ_4K", 3840, 2160,
     get(u.MoviePipelineDeferredPassBase)   # never path tracing: heavy foliage can hang the graphics card
     get(u.MoviePipelineImageSequenceOutput_PNG).write_alpha = False
     get(u.MoviePipelineWaveOutput)
-    get(u.MoviePipelineMP4EncoderOutput).constant_rate_factor = 16
+    # No MP4: the engine gives it the sound only at the end, so Windows keeps every frame in memory until then (33 MB each in 4K).
+    mp4 = c.find_setting_by_class(u.MoviePipelineMP4EncoderOutput)
+    if mp4:
+        c.remove_setting(mp4)
     a = get(u.MoviePipelineAntiAliasingSetting)
     a.spatial_sample_count, a.temporal_sample_count = 1, samples
     a.override_anti_aliasing, a.anti_aliasing_method = True, u.AntiAliasingMethod.AAM_TSR
@@ -66,6 +73,27 @@ for name, on in (("MRQ_Draft", False), ("MRQ_4K", True)):
     j.set_graph_preset(None)
     j.set_preset_origin(presets[name])
     j.set_is_enabled(on)
+    if START and on:   # changes only this job, not the saved preset
+        c = j.get_configuration()
+        o = c.find_setting_by_class(u.MoviePipelineOutputSetting)
+        o.use_custom_playback_range, o.custom_start_frame, o.custom_end_frame = True, START, END
+        c.remove_setting(c.find_setting_by_class(u.MoviePipelineWaveOutput))
+        j.job_name += " from frame %d" % START
+if START:   # the sound of the whole film, as a tiny render that saves no pictures
+    j = q.allocate_new_job(u.MoviePipelineExecutorJob)
+    j.job_name = REEL + " sound only"
+    j.map = u.SoftObjectPath(MAP + "." + MAP.rsplit("/", 1)[1])
+    j.sequence = u.SoftObjectPath(SEQUENCE + "." + REEL)
+    j.set_graph_preset(None)
+    j.set_preset_origin(presets["MRQ_Draft"])
+    c = j.get_configuration()
+    c.remove_setting(c.find_setting_by_class(u.MoviePipelineImageSequenceOutput_PNG))
+    o = c.find_setting_by_class(u.MoviePipelineOutputSetting)
+    o.output_directory, o.output_resolution = u.DirectoryPath(OUT + "MRQ_4K"), u.IntPoint(640, 360)
+    a = c.find_setting_by_class(u.MoviePipelineAntiAliasingSetting)
+    a.temporal_sample_count, a.engine_warm_up_count, a.render_warm_up_count = 1, 0, 0
+    c.find_setting_by_class(u.MoviePipelineGameOverrideSetting).flush_grass_streaming = False
+    j.set_is_enabled(True)
 for j in q.get_jobs():
     r = j.get_configuration().find_setting_by_class(u.MoviePipelineOutputSetting).output_resolution
     result.append("job %s enabled=%s %dx%d" % (j.job_name, j.is_enabled(), r.x, r.y))

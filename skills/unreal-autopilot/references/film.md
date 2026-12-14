@@ -37,12 +37,14 @@ Sound: one audio track per sound. Ask the user about music. You cannot hear it, 
 | TSR history | 100 % | 200 % made far trees sparkle more and costs memory |
 | Warm-up | 60 engine and 32 render frames | Mist, light and wind settle before each shot |
 | Path tracing | Never with dense foliage | It hung the graphics card |
-| Output | PNG frames, WAV, MP4 | Finished frames are kept if a render stops |
+| Output | PNG frames and WAV, never MP4 | Finished frames are kept if a render stops. The MP4 output keeps every frame in memory until the end: 1740 frames in 4K used 99 GB and crashed |
 
 Reference point: 8 km forest, 4K, 8 samples, 16 GB card: about 10 GB of graphics memory in stills, 2 to 3 s per frame.
 
 Tell the user: **Window, Cinematics, Movie Render Queue**. Tick the Draft job, untick the 4K job, press **Render (Local)**. Watch the draft, then do 4K. Jobs they add by hand use basic settings, not these presets. During the render: no other heavy programs, and no second view of the level (camera preview, second viewport), which smears wind-animated trees.
 
 ## Check a finished render
+
+Join the frames: `ffmpeg -framerate 60 -i reel.%04d.png -i reel.wav -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -c:a aac -b:a 320k -shortest reel.mp4`. If a render stopped, run `make_render_presets.py` again with the first missing frame.
 
 Use `ffprobe` on the MP4 for size, frame rate and length. Make a sheet of one frame per second. Look at moving parts for flicker, popping grass, ghost trees and jumps at cuts. Judge noise on the PNG frames, not on the compressed video.
