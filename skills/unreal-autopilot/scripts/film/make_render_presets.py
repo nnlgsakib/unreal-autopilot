@@ -73,7 +73,8 @@ for name, on in (("MRQ_Draft", False), ("MRQ_4K", True)):
     j.set_graph_preset(None)
     j.set_preset_origin(presets[name])
     j.set_is_enabled(on)
-    if START and on:   # changes only this job, not the saved preset
+    if START and on:   # set_configuration, because a job with a preset origin is reset to the saved preset when the render starts
+        j.set_configuration(presets[name])
         c = j.get_configuration()
         o = c.find_setting_by_class(u.MoviePipelineOutputSetting)
         o.use_custom_playback_range, o.custom_start_frame, o.custom_end_frame = True, START, END
@@ -85,7 +86,7 @@ if START:   # the sound of the whole film, as a tiny render that saves no pictur
     j.map = u.SoftObjectPath(MAP + "." + MAP.rsplit("/", 1)[1])
     j.sequence = u.SoftObjectPath(SEQUENCE + "." + REEL)
     j.set_graph_preset(None)
-    j.set_preset_origin(presets["MRQ_Draft"])
+    j.set_configuration(presets["MRQ_Draft"])
     c = j.get_configuration()
     c.remove_setting(c.find_setting_by_class(u.MoviePipelineImageSequenceOutput_PNG))
     o = c.find_setting_by_class(u.MoviePipelineOutputSetting)

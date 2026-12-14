@@ -45,6 +45,6 @@ Tell the user: **Window, Cinematics, Movie Render Queue**. Tick the Draft job, u
 
 ## Check a finished render
 
-Join the frames: `ffmpeg -framerate 60 -i reel.%04d.png -i reel.wav -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -c:a aac -b:a 320k -shortest reel.mp4`. If a render stopped, run `make_render_presets.py` again with the first missing frame.
+Join the frames: `ffmpeg -framerate 60 -i reel.%04d.png -i reel.wav -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -c:a aac -b:a 320k -shortest reel.mp4`. If a render stopped, run `make_render_presets.py` again with the first missing frame. Its jobs use `set_configuration`: Unreal resets a job with a preset origin to the saved preset when the render starts. Closing the render window during warm-up of a job with sound crashes the editor.
 
 Use `ffprobe` on the MP4 for size, frame rate and length. Make a sheet of one frame per second. Look at moving parts for flicker, popping grass, ghost trees and jumps at cuts. Judge noise on the PNG frames, not on the compressed video.
