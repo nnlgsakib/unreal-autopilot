@@ -60,7 +60,7 @@ Class paths, enum values and asset paths must be in quotes, or they are read as 
 |---|---|
 | Widgets (menus, HUD) | `UMGToolSet.UMGToolSet`; view models: `MVVM` |
 | Materials | `editor_toolset.toolsets.material.MaterialTools` (see `world.md`) |
-| Particles | `NiagaraToolsets.NiagaraToolset_System`, `_Component`, `_Blueprint`, `_Assets` |
+| Particles | `NiagaraToolsets.NiagaraToolset_System`, `_Component`, `_Blueprint`, `_Assets` (see `niagara.md`) |
 | Control Rig, animation in Sequencer | `animation_toolset.toolsets.controlrig.ControlRigTools`, `animation_toolset.toolsets.keyframing.SequencerKeyframingTools` |
 | PCG graphs | `PCGToolset.PCGToolset` (see `nature.md`) |
 | Data tables, curve tables, string tables, data assets | `editor_toolset.toolsets.data_table.DataTableTools`, `curve_table`, `string_table`, `data_asset` |

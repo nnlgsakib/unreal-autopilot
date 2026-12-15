@@ -19,6 +19,9 @@ sys.dont_write_bytecode = True
 import ue  # noqa: E402
 
 TOOLS = {   # tool: (required, optional)
+    # Niagara names follow the C++ inputs (System becomes system), like the PCG ones; not yet copied from a live schema
+    "NiagaraToolset_System.GetSystemSummary": ("system", ""), "NiagaraToolset_System.GetSystemCompileState": ("system", ""),
+    "NiagaraToolset_System.GetStackIssues": ("system", ""),
     "SceneTools.add_to_scene_from_asset": ("asset_path name xform", "parent snap_to_ground"),
     "SceneTools.find_actors": ("name tag collision_channels", "root actor_type bounds"),
     "SceneTools.get_current_level": ("", ""),
@@ -76,6 +79,9 @@ def test_recipes():
         pass
     _, calls = sandbox("lake_mist.py", {"water_cm": 10080}, ["ExponentialHeightFog_0"])
     assert any("volumetricFogDistance" in a.get("values", "") for n, a in calls)
+    _, calls = sandbox("niagara_inspect.py", {"system": "/Game/FX/NS_Fire.NS_Fire"})
+    assert [n for n, _ in calls] == ["NiagaraToolset_System.GetSystemSummary", "NiagaraToolset_System.GetSystemCompileState",
+                                     "NiagaraToolset_System.GetStackIssues"] and calls[0][1]["system"]["refPath"] == "/Game/FX/NS_Fire.NS_Fire"
 
 
 def test_mcp():

@@ -1,6 +1,6 @@
 ---
 name: unreal-autopilot
-description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, C++ classes and Live Coding, editor panels and dialogs, any asset type, landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
+description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, Niagara particle effects (fire, smoke, explosions, fluids), C++ classes and Live Coding, editor panels and dialogs, any asset type, landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
 license: MIT
 ---
 
@@ -64,7 +64,8 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 | Camera shots, reel, sound, render | `references/film.md` | `film/` |
 | Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
 | Clicking and typing in the editor window | `references/editor-ui.md` | `ue.py ui` |
-| Blueprints, widgets, Niagara, data tables, other assets with logic | `references/blueprints.md` | |
+| Blueprints, widgets, data tables, other assets with logic | `references/blueprints.md` | |
+| Particles and effects: fire, smoke, sparks, explosions, magic, rain, fluids | `references/niagara.md` | `sandbox/niagara_inspect.py` |
 | C++ classes, modules, compiling | `references/cpp.md` | `ue.py build`, `ue.py engine` |
 | New project, level or asset from nothing | `references/create.md` | `project/new_project.py` |
 | Finding the real cause in logs, crash reports, engine source, memory | `references/stack.md` | `ue.py engine`, `ue.py log` |

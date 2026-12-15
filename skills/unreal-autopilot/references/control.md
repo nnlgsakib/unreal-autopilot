@@ -19,7 +19,7 @@ The server shows three tools: `list_toolsets`, `describe_toolset`, `call_tool`. 
 | `EditorToolset.EditorAppToolset` | Viewport camera, `CaptureViewport`, `SearchCVars`, Play mode |
 | `EditorToolset.LogsToolset` | Log |
 | `PCGToolset.PCGToolset` | PCG graphs and volumes |
-| `NiagaraToolsets.NiagaraToolset_System` | Particles |
+| `NiagaraToolsets.NiagaraToolset_System` | Particles: build and edit whole effects (`niagara.md`) |
 | `animation_toolset.toolsets.sequencer.SequencerTools` | Sequences |
 | `FabToolset.FabToolset` | Search and install Fab assets |
 | `SlateInspectorToolset.SlateInspectorToolset` | The editor window itself |

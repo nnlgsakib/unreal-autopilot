@@ -11,7 +11,7 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | Part | What it does |
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
-| **Skill** | How to work safely in the editor, plus guides for: control, editor window, Blueprints, C++, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **Skill** | How to work safely in the editor, plus guides for: control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
@@ -55,6 +55,7 @@ Just ask:
 - "Make a new C++ project with a door that opens when the player walks up"
 - "Read the logic of BP_Enemy and make it patrol between two points"
 - "Open Project Settings and turn on ray traced shadows"
+- "Make a big fire with sparks, smoke and a light that flickers"
 
 Or call it directly: `/unreal-autopilot:unreal-autopilot`
 
@@ -77,7 +78,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | Continuing a stopped render (`make_render_presets.py FRAME`) | Same steps ran live in the original project; continued a 4K render from frame 1740 |
 | `ue.py engine`, `new_project.py` | Run on a real Unreal 5.8.4 install; the made project matches the engine template |
 | `ue.py build` | Reached Unreal's build tool, which stopped because that computer had no .NET Framework SDK. A full compile is **not yet confirmed** |
-| `ue.py ui`, Blueprint and C++ guides | Written from the engine's tool source and used by hand in the original project, but the `ui` command itself is **not yet run in a live editor** |
+| `ue.py ui`, Blueprint, C++ and Niagara guides, `niagara_inspect.py` | Written from the engine's tool source and used by hand in the original project, but the `ui` command and `niagara_inspect.py` are **not yet run in a live editor** |
 | The general versions of the sandbox and film scripts | **Not yet run in a live editor.** Checked with stand-ins and against the real tool inputs |
 
 Please open an issue if something fails on your machine.

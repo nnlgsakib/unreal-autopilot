@@ -1,12 +1,12 @@
 {
   "name": "unreal-autopilot",
   "displayName": "Unreal Autopilot",
-  "version": "0.2.0",
-  "description": "Claude works in your running Unreal Engine 5.8 editor like a developer: new projects and levels, Blueprints and their logic, C++ with Live Coding, clicks and typing in editor panels, any asset type, landscapes, PCG forests, Sequencer films and 4K renders, and finding root causes in logs, crash reports and engine source. Includes the MCP connection, a Python bridge and ready-made scripts.",
+  "version": "0.3.0",
+  "description": "Claude works in your running Unreal Engine 5.8 editor like a developer: new projects and levels, Blueprints and their logic, Niagara effects, C++ with Live Coding, clicks and typing in editor panels, any asset type, landscapes, PCG forests, Sequencer films and 4K renders, and finding root causes in logs, crash reports and engine source. Includes the MCP connection, a Python bridge and ready-made scripts.",
   "author": { "name": "nnlgsakib", "url": "https://github.com/nnlgsakib" },
   "homepage": "https://github.com/nnlgsakib/unreal-autopilot",
   "repository": "https://github.com/nnlgsakib/unreal-autopilot",
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/nnlgsakib/unreal-autopilot/blob/main/PRIVACY.md",
-  "keywords": ["unreal-engine", "ue5", "mcp", "blueprint", "cpp", "live-coding", "slate", "landscape", "gaea", "pcg", "nanite", "sequencer", "movie-render-queue", "cinematic"]
+  "keywords": ["unreal-engine", "ue5", "mcp", "blueprint", "niagara", "cpp", "live-coding", "slate", "landscape", "gaea", "pcg", "nanite", "sequencer", "movie-render-queue", "cinematic"]
 }
