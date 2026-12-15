@@ -215,7 +215,31 @@ def packaging(project, tmp):
     return ok(r.returncode == 0 and start and "ok," in start[0], (start or lines[-1:] or ["no output"])[0][:200])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging}
+def automated_tests(project, tmp):
+    """game/functional_test.py and project/run_tests.py: one test that must pass, one that must fail, read from the report."""
+    level = "/Game/RoadmapTest/T%d/L_Tests" % int(time.time())
+    run = [sys.executable, str(SCRIPTS / "project/run_tests.py"), "--project", str(project), "--out", str(tmp / "tests")]
+    states = {}
+    try:
+        for name, cond in (("Good", "true"), ("Bad", "false")):
+            r = subprocess.run(run + ["--setup", str(SCRIPTS / "game/functional_test.py"),
+                                      json.dumps({"name": name, "level": level, "body": ['(Asserts|AssertTrue :Condition %s :Message "m")' % cond]})]
+                               + (["--filter", "Project.Functional Tests." + level[6:].replace("/", ".")] if name == "Bad" else ["--filter", "None.Nothing"]),
+                               capture_output=True, text=True, timeout=3600)
+        for line in r.stdout.splitlines():
+            if "FT_" in line:
+                states[line.split("FT_")[1].split()[0]] = line.split()[0]
+    finally:
+        rm = tmp / "rm.py"
+        rm.write_text("import unreal\nunreal.EditorAssetLibrary.delete_directory(%r)\n" % level.rsplit("/", 1)[0], encoding="utf-8")
+        try:
+            ue(project, "py", str(rm))
+        except RuntimeError:
+            pass   # no open editor: the folder stays, delete it by hand
+    return ok(states == {"Good": "Success", "Bad": "Fail"}, "hidden editor ran the level's tests: %s" % (states or "no results"))
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests}
 RENDERS = {"render-crash"}
 
 

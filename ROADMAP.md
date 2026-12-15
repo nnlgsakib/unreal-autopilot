@@ -1,6 +1,6 @@
 # Roadmap
 
-8 of 33 done.
+9 of 33 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -41,7 +41,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 ## 3. Shipping a game
 
 - [ ] Packaged playable build (Windows first, then Android and consoles). Test written, not run live yet
-- [ ] Automation and Functional Tests, run on every change. No test yet
+- [x] Automation and Functional Tests, run on every change. hidden editor ran the level's tests: {'Bad': 'Fail', 'Good': 'Success'} (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Source control for Unreal: Git LFS or Perforce, file locking. No test yet
 - [ ] Mobile, VR (OpenXR), localisation. No test yet
 
@@ -49,5 +49,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [ ] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. **Failing:** agents: colorist (2026-12-15)
 - [ ] Slash commands for common jobs: status, picture of the view, safe save. **Failing:** commands: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 9 live tests, not passing: packaging, render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 10 live tests, not passing: packaging, render-crash (2026-12-15)
 - [ ] CHANGELOG.md and an install section in the README. **Failing:** CHANGELOG.md missing, install section found (2026-12-15)

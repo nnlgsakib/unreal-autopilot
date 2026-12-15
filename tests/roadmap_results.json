@@ -1,4 +1,12 @@
 {
+ "automated-tests": {
+  "detail": "hidden editor ran the level's tests: {'Bad': 'Fail', 'Good': 'Success'}",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
  "changelog-install": {
   "detail": "CHANGELOG.md missing, install section found",
   "how": "offline",
@@ -47,7 +55,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "9 live tests, not passing: packaging, render-crash",
+  "detail": "10 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

@@ -54,3 +54,20 @@ python ue.py py game/ui.py '{"folder": "/Game/MyGame/UI", "hud_for": "/Game/MyGa
 - During Play mode `get_editor_world()` returns None. A console command run with no world crashed the editor. The bridge's `console` uses the Play mode world while playing.
 - Variables of a save game class must be instance editable, or Python and other Blueprints cannot set them.
 - Python cannot reach the Enhanced Input local player subsystem in 5.8 (no `SubsystemBlueprintLibrary`). Use the console commands above.
+
+## Automated tests
+
+```
+python run_tests.py --setup game/functional_test.py '{"name": "DoorOpens", "level": "/Game/Tests/L_Tests", "body": ["(Asserts|AssertTrue :Condition true :Message \"door open\")"]}' --filter "Project.Functional Tests"
+python run_tests.py --filter Project            # every project test; exit code 0 only if all passed
+```
+
+- `game/functional_test.py` makes a functional test: a Blueprint with parent `FunctionalTest`, placed in a test level. Its `body` is graph-language code for Event Start Test, using `Asserts|AssertTrue` and the other `Asserts|...` nodes. A failed assert fails the test, and `FinishTest` is added at the end.
+- `project/run_tests.py` runs tests in a hidden editor (`UnrealEditor-Cmd`, no window, no sound). It prints each test with its first error, then `passed N of M`. The open editor is not touched. `--setup` runs a Python file in a hidden editor first, which is how a test level gets made without switching the user's level.
+- Run on every change:
+  - a git pre-commit hook containing `python .../run_tests.py --filter Project || exit 1`
+  - or a CI job on a machine that has Unreal installed (hosted CI runners do not)
+- Facts found in testing:
+  - The hidden editor returns exit code 1 whenever its log has any error, even an unrelated project warning, so `run_tests.py` reads the log and the report instead.
+  - A JSON argument on its command line loses its quotes, so `--setup` hands the JSON over as a file.
+  - In the open editor, opening a test level asks to save the current one, and that dialog blocks the bridge. Use the hidden editor.
