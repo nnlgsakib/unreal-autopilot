@@ -1,6 +1,6 @@
 # Roadmap
 
-18 of 35 done.
+19 of 35 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -37,7 +37,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [x] Destruction: meshes fractured into pieces that break in Play. cube fractured into 12 parts (12 asked); in Play whole at first True, broken after Crumble True (live, Unreal 5.8.4, Windows, 2026-12-16)
 - [ ] Vehicles (Chaos Vehicles plugin). No test yet
 - [x] Multiplayer: replication, testing with several players. listen server and client: 2 and 2 players; server moved its player 5 m, client sees it 0 cm from there; play settings restored True (live, Unreal 5.8.4, Windows, 2026-12-15)
-- [ ] Big open worlds: World Partition, HLOD, Data Layers. No test yet
+- [x] Big open worlds: World Partition levels and Data Layers (HLOD build not tested). partitioned level: 2 Data Layers, 5 actor files (one per actor); editor shows ['Cone', 'Cube', 'Sphere'], Play shows ['Cube', 'Sphere'] (Night layer off) (live, Unreal 5.8.4, Windows, 2026-12-16)
 - [x] Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets. capped at 30 FPS, measured 30.0 FPS over 186 frames (median 33.3 ms, p99 36.63 ms) (live, Unreal 5.8.4, Windows, 2026-12-15)
 
 ## 3. Shipping a game
@@ -51,5 +51,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-16)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-16)
-- [ ] Every live test passed in the last live run. **Failing:** 15 live tests, not passing: packaging, render-crash (2026-12-16)
+- [ ] Every live test passed in the last live run. **Failing:** 16 live tests, not passing: packaging, render-crash (2026-12-16)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-16)

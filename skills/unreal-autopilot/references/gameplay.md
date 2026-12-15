@@ -101,6 +101,20 @@ python ue.py py game/destructible.py '{"mesh": "/Game/Props/SM_Crate", "folder":
   - a Field System actor makes a radial blast
   - impacts break it by themselves when they are above the damage threshold
 
+## Open worlds
+
+```
+python ue.py py game/open_world.py '{"level": "/Game/Maps/L_World", "layers": ["Day", "Night"], "unloaded": ["Night"], "actors": [["/Engine/BasicShapes/Cube", 0, 0, 0, "Day"]]}'
+```
+
+- It makes a new World Partition level and opens it. The level open before is closed **without saving**, so save it first.
+- Data Layers are groups of actors that load together. `unloaded` lists layers that start switched off in the game. Game logic switches a layer with `SetDataLayerInstanceRuntimeState`.
+- Facts (5.8, tested):
+  - A Data Layer's starting state is Unloaded by default, so its actors are missing in Play mode. The script sets Activated unless the layer is in `unloaded`.
+  - `DataLayerEditorSubsystem` does not exist in a hidden editor, so run this in the open editor.
+  - Each actor is its own file under `Content/__ExternalActors__/<level path>`. The editor keeps these files locked until it restarts, even after the level is deleted.
+- HLODs (simple far versions of parts of the world that are not loaded) are built with the commandlet `-run=WorldPartitionBuilderCommandlet -Builder=WorldPartitionHLODsBuilder`. Not tested by the plugin yet.
+
 ## Multiplayer
 
 - Test with two players in one editor:

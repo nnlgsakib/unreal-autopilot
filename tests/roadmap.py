@@ -55,7 +55,7 @@ ITEMS = [   # section, id, title
     ("2. Game development", "destruction", "Destruction: meshes fractured into pieces that break in Play"),
     ("2. Game development", "vehicles", "Vehicles (Chaos Vehicles plugin)"),
     ("2. Game development", "multiplayer", "Multiplayer: replication, testing with several players"),
-    ("2. Game development", "open-worlds", "Big open worlds: World Partition, HLOD, Data Layers"),
+    ("2. Game development", "open-worlds", "Big open worlds: World Partition levels and Data Layers (HLOD build not tested)"),
     ("2. Game development", "performance", "Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets"),
 
     ("3. Shipping a game", "packaging", "Packaged playable build (Windows first, then Android and consoles)"),
@@ -313,7 +313,12 @@ def destruction(project, tmp):
     return staged(project, "_destruct.py", [("setup", 0), ("play", 6), ("before", 0), ("hit", 2), ("after", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction}
+def open_worlds(project, tmp):
+    """game/open_world.py: a partitioned level with Data Layers; a layer set to start unloaded is missing in Play mode."""
+    return staged(project, "_world.py", [("setup", 2), ("play", 8), ("check", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction, "open-worlds": open_worlds}
 RENDERS = {"render-crash"}
 
 

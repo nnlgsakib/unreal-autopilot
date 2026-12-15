@@ -79,7 +79,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "15 live tests, not passing: packaging, render-crash",
+  "detail": "16 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
@@ -113,6 +113,14 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
+  "when": "2026-12-16"
+ },
+ "open-worlds": {
+  "detail": "partitioned level: 2 Data Layers, 5 actor files (one per actor); editor shows ['Cone', 'Cube', 'Sphere'], Play shows ['Cube', 'Sphere'] (Night layer off)",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
   "when": "2026-12-16"
  },
  "performance": {
