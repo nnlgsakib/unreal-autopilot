@@ -145,7 +145,7 @@ def test_bridge(tmp):
             cv[k] = v
     u = types.SimpleNamespace(
         Paths=types.SimpleNamespace(project_saved_dir=lambda: str(tmp / "Saved"), convert_relative_path_to_full=lambda p: p),
-        UnrealEditorSubsystem=0, get_editor_subsystem=lambda _: types.SimpleNamespace(get_editor_world=lambda: None), log=lambda s: None,
+        UnrealEditorSubsystem=0, get_editor_subsystem=lambda _: types.SimpleNamespace(get_editor_world=lambda: "world", get_game_world=lambda: None), log=lambda s: None,
         SystemLibrary=types.SimpleNamespace(execute_console_command=console, get_console_variable_string_value=lambda k: cv.get(k, "")),
         register_slate_post_tick_callback=lambda f: ticks.setdefault(len(ran) + id(f), f) and len(ran) + id(f), unregister_slate_post_tick_callback=lambda h: ticks.pop(h))
     sys.modules["unreal"] = u

@@ -19,11 +19,27 @@ OLD_CVARS = os.path.join(DIR, "cvars_before.json")
 
 
 def world():
-    return u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
+    """The Play mode world while playing, else the editor world. In Play mode get_editor_world() returns None, and a
+    console command given no world crashed the editor (Input.+key reads the world's player)."""
+    ed = u.get_editor_subsystem(u.UnrealEditorSubsystem)
+    w = ed.get_game_world() or ed.get_editor_world()
+    if w is None:
+        raise RuntimeError("no world to run the command in")
+    return w
 
 
 def console(command):
     u.SystemLibrary.execute_console_command(world(), command)
+
+
+def raising():
+    """Toolset calls (BlueprintTools and others) only log their errors and return an empty value when called from Python:
+    a failed write_graph_dsl looked like success. With this they raise, so the script stops at the real error."""
+    try:
+        import toolset_registry
+        return toolset_registry.tool_raising_exceptions()
+    except (ImportError, AttributeError):
+        return contextlib.nullcontext()
 
 
 def run_python(path, args):
@@ -32,7 +48,7 @@ def run_python(path, args):
     argv, sys.argv = sys.argv, [path] + args
     out = io.StringIO()
     try:
-        with open(path, encoding="utf-8") as f, contextlib.redirect_stdout(out):
+        with open(path, encoding="utf-8") as f, contextlib.redirect_stdout(out), raising():
             exec(compile(f.read(), path, "exec"), scope)
     finally:
         sys.argv = argv
