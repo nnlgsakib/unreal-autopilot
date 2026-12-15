@@ -113,7 +113,7 @@ def changelog_install():
 def live_suite(results):
     ids = live_ids()
     bad = [i for i in ids if not results.get(i, {}).get("ok") or results[i].get("how") != "live"]
-    return ok(ids and not bad, "%d live tests, not passing: %s" % (len(ids), ", ".join(bad) or "none"))
+    return ok(ids and not bad, "%d of %d live tests pass; still open: %s" % (len(ids) - len(bad), len(ids), ", ".join(bad) or "none"))
 
 
 def source_control():

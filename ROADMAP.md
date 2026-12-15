@@ -51,5 +51,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-16)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-16)
-- [ ] Every live test passed in the last live run. **Failing:** 17 live tests, not passing: packaging, render-crash (2026-12-16)
+- [ ] Every live test passed in the last live run. **Failing:** 15 of 17 live tests pass; still open: packaging, render-crash (2026-12-16)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-16)
