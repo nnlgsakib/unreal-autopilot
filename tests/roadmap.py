@@ -1,0 +1,294 @@
+"""Writes ROADMAP.md: the plugin's to-do list, where a box is ticked only when that feature's test passes.
+
+python tests/roadmap.py                         offline checks; live results are kept from the last live run
+python tests/roadmap.py --live PROJECT [ID ...] also run live tests in a THROWAWAY Unreal project (editor open, bridge on)
+python tests/roadmap.py --live PROJECT --render also run tests that start a short render in that project
+
+Add a test to tick a box:
+- tests/live/<id>.py runs inside the editor and sets result = {"ok": True or False, "detail": "..."}.
+  Make everything under a new folder from _common.folder() and delete it at the end.
+- or a function in OFFLINE (no Unreal) or OUTSIDE (drives the editor from here, for pictures and renders).
+A box stays empty while its test is missing or failing. Live tests only make and delete their own assets and actors.
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import platform
+import subprocess
+import sys
+import time
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+SCRIPTS = REPO / "skills/unreal-autopilot/scripts"
+LIVE = REPO / "tests/live"
+RESULTS = REPO / "tests/roadmap_results.json"
+LOCAL = REPO / "tests/roadmap_local.json"   # machine-only items, written to ROADMAP.local.md; both ignored by git
+sys.path.insert(0, str(SCRIPTS))
+sys.dont_write_bytecode = True
+
+ITEMS = [   # section, id, title
+    ("Done so far", "offline-tools", "Offline checks of ue.py, bridge, sandbox scripts and recipes"),
+    ("Done so far", "character-retarget", "Retarget animations between skeletons (`character/retarget.py`)"),
+    ("Done so far", "character-dress", "Costume parts follow the body (`character/dress.py`)"),
+    ("Done so far", "film-animations", "Characters acting in film shots (`ANIMATIONS` in `build_reel.py`)"),
+    ("Done so far", "look-stylize", "Stylize passes compile and attach: toon, painting, pixel art (`look/grade.py`)"),
+
+    ("1. Finish what exists", "render-crash", "No editor crash when a render starts with the bridge on (Python crashed twice at render start)"),
+    ("1. Finish what exists", "colour-looks", "Every colour look moves the picture the way its name says (measured with scopes)"),
+    ("1. Finish what exists", "cloth", "Chaos Cloth on a costume part, live"),
+    ("1. Finish what exists", "hair", "Groom hair and fur bound to a character, live"),
+    ("1. Finish what exists", "metahuman", "MetaHuman created and animated, live"),
+    ("1. Finish what exists", "mutable", "Switchable outfits with Mutable, live"),
+    ("1. Finish what exists", "motion-matching", "Motion Matching locomotion, live"),
+    ("1. Finish what exists", "stylize-motion", "Stylized looks checked in a moving render (flicker, speed)"),
+    ("1. Finish what exists", "platform-mac", "Works on macOS"),
+    ("1. Finish what exists", "platform-linux", "Works on Linux"),
+    ("1. Finish what exists", "engine-next", "Works on the next Unreal version after 5.8"),
+
+    ("2. Game development", "gameplay-basics", "Gameplay basics: Enhanced Input, Game Mode, Player Controller, movement, cameras, save games"),
+    ("2. Game development", "ui-umg", "Menus and HUD (UMG)"),
+    ("2. Game development", "ai", "Enemies and NPCs: Behavior Trees, StateTree, navigation"),
+    ("2. Game development", "gas", "Abilities and combat (Gameplay Ability System)"),
+    ("2. Game development", "game-audio", "Game sound: MetaSounds, 3D sound, music"),
+    ("2. Game development", "destruction-vehicles", "Destruction, vehicles, physics games"),
+    ("2. Game development", "multiplayer", "Multiplayer: replication, testing with several players"),
+    ("2. Game development", "open-worlds", "Big open worlds: World Partition, HLOD, Data Layers"),
+    ("2. Game development", "performance", "Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets"),
+
+    ("3. Shipping a game", "packaging", "Packaged playable build (Windows first, then Android and consoles)"),
+    ("3. Shipping a game", "automated-tests", "Automation and Functional Tests, run on every change"),
+    ("3. Shipping a game", "source-control", "Source control for Unreal: Git LFS or Perforce, file locking"),
+    ("3. Shipping a game", "other-platforms", "Mobile, VR (OpenXR), localisation"),
+
+    ("4. The plugin itself", "more-agents", "Specialist agents: level designer, gameplay programmer, technical artist, QA tester"),
+    ("4. The plugin itself", "slash-commands", "Slash commands for common jobs: status, picture of the view, safe save"),
+    ("4. The plugin itself", "live-suite", "Every live test passed in the last live run"),
+    ("4. The plugin itself", "changelog-install", "CHANGELOG.md and an install section in the README"),
+]
+
+
+def ok(cond, detail):
+    return {"ok": bool(cond), "detail": detail}
+
+
+def offline_tools():
+    r = subprocess.run([sys.executable, str(REPO / "tests/test_tools.py")], capture_output=True, text=True)
+    return ok(r.returncode == 0 and "all checks passed" in r.stdout, (r.stdout + r.stderr).strip().splitlines()[-1][:120])
+
+
+def more_agents():
+    names = sorted(p.stem for p in (REPO / "agents").glob("*.md"))
+    return ok(len(names) >= 5, "agents: " + ", ".join(names))
+
+
+def slash_commands():
+    names = sorted(p.stem for p in (REPO / "commands").glob("*.md")) if (REPO / "commands").is_dir() else []
+    return ok(len(names) >= 3, "commands: " + (", ".join(names) or "none"))
+
+
+def changelog_install():
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    return ok((REPO / "CHANGELOG.md").exists() and "\n## Install" in readme, "CHANGELOG.md %s, install section %s"
+              % ("found" if (REPO / "CHANGELOG.md").exists() else "missing", "found" if "\n## Install" in readme else "missing"))
+
+
+def live_suite(results):
+    ids = live_ids()
+    bad = [i for i in ids if not results.get(i, {}).get("ok") or results[i].get("how") != "live"]
+    return ok(ids and not bad, "%d live tests, not passing: %s" % (len(ids), ", ".join(bad) or "none"))
+
+
+OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install}
+
+
+# --- tests that drive the editor from outside: pictures and renders --------------------------------------------------
+def ue(project, *args, timeout=900):
+    r = subprocess.run([sys.executable, str(SCRIPTS / "ue.py"), "--project", str(project), *args], capture_output=True, text=True, timeout=timeout)
+    if r.returncode:
+        raise RuntimeError((r.stdout + r.stderr).strip()[-400:])
+    return r.stdout
+
+
+def colour_looks(project, tmp):
+    """Each colour look against the neutral picture from one camera. Expectations are only directions, never exact values."""
+    cam = tmp / "cam.py"
+    cam.write_text("import unreal as u\nu.get_editor_subsystem(u.UnrealEditorSubsystem).set_level_viewport_camera_info("
+                   "u.Vector(-600, -300, 300), u.Rotator(pitch=-15, yaw=25, roll=0))\n", encoding="utf-8")
+    expect = {   # look: checks on (picture minus neutral)
+        "warm_golden": lambda d: d["midtones"]["warm(+)/cool(-)"] > 3,
+        "cold": lambda d: d["midtones"]["warm(+)/cool(-)"] < -3,
+        "teal_orange": lambda d: d["shadows"]["warm(+)/cool(-)"] < 0,
+        "noir": lambda d: d["picture saturation"] < 3,
+        "bleach_bypass": lambda d: d["saturation"] < -5,
+        "vivid": lambda d: d["saturation"] > 2,
+        "pastel": lambda d: d["saturation"] < -3,
+        "vintage": lambda d: d["saturation"] < 0,
+        "cyberpunk": lambda d: d["saturation"] > 0,
+        "film": lambda d: True, "dreamy": lambda d: True,   # bloom and curve looks: only "it applies without error"
+    }
+    sys.path.insert(0, str(SCRIPTS / "film"))
+    grade = str(SCRIPTS / "look/grade.py")
+    ue(project, "front")
+    shots = {}
+    for look in ["off"] + list(expect):
+        ue(project, "py", grade, json.dumps({"off": True} if look == "off" else {"look": look}))
+        ue(project, "py", str(cam))
+        shots[look] = tmp / ("look_%s.png" % look)
+        ue(project, "shot", str(shots[look]), "--size", "640x360", "--wait", "5")
+    ue(project, "py", grade, json.dumps({"off": True}))
+    measure = pictures_measure()
+    base, failed = measure(shots["off"]), []
+    for look, check in expect.items():
+        m = measure(shots[look])
+        d = {"saturation": m["saturation 0..100"] - base["saturation 0..100"], "picture saturation": m["saturation 0..100"]}
+        for k in ("shadows", "midtones", "highlights"):
+            if isinstance(m[k], dict) and isinstance(base[k], dict):
+                d[k] = {kk: m[k][kk] - base[k][kk] for kk in ("warm(+)/cool(-)", "green(+)/magenta(-)")}
+        try:
+            if not check(d):
+                failed.append(look)
+        except KeyError:
+            failed.append(look + " (scene lacks that range)")
+    return ok(not failed, "%d looks measured; wrong: %s" % (len(expect), ", ".join(failed) or "none"))
+
+
+def pictures_measure():
+    src = (SCRIPTS / "film/pictures.py").read_text(encoding="utf-8")
+    scope = {"__name__": "roadmap"}
+    exec(compile(src.split("\na = ap.parse_args()")[0], "pictures.py", "exec"), scope)
+    return scope["measure"]
+
+
+def render_crash(project, tmp):
+    """Starts a 30-frame 640x360 render with the bridge on, then watches for frames and a crash."""
+    out = pathlib.Path(project) / "Saved/MovieRenders/RoadmapSmoke"
+    for f in out.glob("*.png") if out.exists() else []:
+        f.unlink()
+    ue(project, "py", str(LIVE / "_render_smoke.py"))
+    end = time.time() + 600
+    while time.time() < end:
+        time.sleep(10)
+        alive = json.loads(ue(project, "status"))["editors_running"] > 0
+        n = len(list(out.glob("*.png"))) if out.exists() else 0
+        if not alive:
+            return ok(False, "editor closed during the render after %d frames" % n)
+        if n >= 30:
+            return ok(True, "30 frames rendered, editor still running")
+    return ok(False, "no crash, but only %d of 30 frames after 10 minutes" % n)
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash}
+RENDERS = {"render-crash"}
+
+
+def live_ids():
+    return sorted({p.stem for p in LIVE.glob("*.py") if not p.stem.startswith("_")} | set(OUTSIDE))
+
+
+def run_live(project, ids, allow_render):
+    import ue as uemod
+    tmp = pathlib.Path(project) / "Saved/Autopilot/roadmap"
+    tmp.mkdir(parents=True, exist_ok=True)
+    version = engine_version(project)
+    out = {}
+    for i in ids:
+        if i in RENDERS and not allow_render:
+            print("skip", i, "(needs --render)")
+            continue
+        print("live", i, "...", flush=True)
+        try:
+            if i in OUTSIDE:
+                r = OUTSIDE[i](project, tmp)
+            else:
+                v = uemod.ask(pathlib.Path(project), "py", (LIVE / (i + ".py")).as_posix(), [], timeout=1200)
+                r = v["result"] or ok(False, "test set no result")
+        except Exception as e:   # a failing test must not stop the others
+            r = ok(False, "error: " + str(e).strip().splitlines()[-1][:200])
+        r.update(how="live", unreal=version)
+        print("  ", "PASS" if r["ok"] else "FAIL", r["detail"])
+        out[i] = r
+    return out
+
+
+def engine_version(project):
+    try:
+        import ue as uemod
+        b = json.loads((uemod.engine_root(pathlib.Path(project)) / "Build/Build.version").read_text("utf-8"))
+        return "%d.%d.%d" % (b["MajorVersion"], b["MinorVersion"], b["PatchVersion"])
+    except Exception:
+        return "unknown"
+
+
+def local_items():
+    """Machine-only checks from tests/roadmap_local.json: {"id", "title", "gone": path} or {"id", "title", "lacks": [file, text]}."""
+    if not LOCAL.exists():
+        return [], {}
+    items, res = [], {}
+    for x in json.loads(LOCAL.read_text(encoding="utf-8")):
+        items.append(("5. Cleanup on this machine (not committed)", x["id"], x["title"]))
+        if "gone" in x:
+            res[x["id"]] = ok(not pathlib.Path(x["gone"]).exists(), "gone" if not pathlib.Path(x["gone"]).exists() else "still there")
+        else:
+            f, text = x["lacks"]
+            has = pathlib.Path(f).exists() and text in pathlib.Path(f).read_text(encoding="utf-8", errors="ignore")
+            res[x["id"]] = ok(not has, "still has %s" % text if has else "done")
+    return items, res
+
+
+def write(results, local):
+    items, local_res = local
+    today = datetime.date.today().isoformat()
+    lines = ["# Roadmap", "", "Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` "
+             "(in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.", ""]
+    section = None
+    done = total = 0
+    for sec, i, title in ITEMS + items:
+        if sec != section:
+            lines += ["", "## " + sec, ""]
+            section = sec
+        r = local_res.get(i) or results.get(i)
+        has_test = i in OFFLINE or i in OUTSIDE or (LIVE / (i + ".py")).exists() or i in local_res or i == "live-suite"
+        total += 1
+        if r and r["ok"]:
+            done += 1
+            how = "live, Unreal %s, %s, %s" % (r.get("unreal"), r.get("os"), r.get("when")) if r.get("how") == "live" else r.get("when", today)
+            lines.append("- [x] %s. %s (%s)" % (title, r["detail"], how))
+        elif r:
+            lines.append("- [ ] %s. **Failing:** %s (%s)" % (title, r["detail"], r.get("when", today)))
+        else:
+            lines.append("- [ ] %s. %s" % (title, "Test written, not run live yet" if has_test else "No test yet"))
+    lines[2:2] = ["%d of %d done." % (done, total), ""]
+    (REPO / "ROADMAP.md").write_text("\n".join(lines).replace("\n\n\n", "\n\n") + "\n", encoding="utf-8", newline="\n")
+    print("ROADMAP.md: %d of %d done" % (done, total))
+
+
+def write_local(items, res):
+    lines = ["# This machine (not committed)", ""] + ["- [%s] %s. %s" % ("x" if res[i]["ok"] else " ", t, res[i]["detail"]) for _, i, t in items]
+    (REPO / "ROADMAP.local.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("ROADMAP.local.md: %d of %d done" % (sum(res[i]["ok"] for _, i, _ in items), len(items)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--live", metavar="PROJECT")
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--render", action="store_true")
+    a = ap.parse_args()
+    results = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
+    stamp = {"when": datetime.date.today().isoformat(), "os": platform.system()}
+    for i, f in OFFLINE.items():
+        results[i] = {**f(), **stamp, "how": "offline"}
+    if a.live:
+        for i, r in run_live(a.live, a.ids or live_ids(), a.render).items():
+            results[i] = {**r, **stamp}
+    results["live-suite"] = {**live_suite(results), **stamp, "how": "offline"}
+    RESULTS.write_text(json.dumps(results, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    write(results, ([], {}))
+    items, res = local_items()
+    if items:   # private paths: a separate file that git ignores
+        write_local(items, res)
+
+
+if __name__ == "__main__":
+    main()

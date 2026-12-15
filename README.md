@@ -97,6 +97,8 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 
 Please open an issue if something fails on your machine.
 
+What is done and what is still missing: [ROADMAP.md](ROADMAP.md). Its boxes are ticked by tests only: `python tests/roadmap.py`, and `python tests/roadmap.py --live PROJECT` in a throwaway Unreal project with the editor open.
+
 Run the checks without Unreal: `python tests/test_tools.py`
 
 ## License

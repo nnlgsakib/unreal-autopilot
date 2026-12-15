@@ -82,13 +82,28 @@ def grade():
     return finish(s, style, look, k)
 
 
+def get_or_make(name, cls, factory):
+    """(asset, made now). A name deleted earlier in this editor session cannot be made again until a restart, and
+    such a name can also load as nothing: then the next free name (_1, _2...) is used."""
+    folder = "/Game/Autopilot/Looks"
+    for k in range(20):
+        path = "%s/%s%s" % (folder, name, "_%d" % k if k else "")
+        if u.EditorAssetLibrary.does_asset_exist(path):
+            a = u.load_asset(path)
+            if a:
+                return a, False
+            continue
+        a = u.AssetToolsHelpers.get_asset_tools().create_asset(path.rsplit("/", 1)[1], folder, cls, factory)
+        if a:
+            return a, True
+    raise RuntimeError("could not make %s; restart the editor" % name)
+
+
 def stylize_material(kind):
     """A post-process material per stylize pass, with its size as the parameter 'Amount'."""
-    folder, name = "/Game/Autopilot/Looks", "M_PP_" + kind.capitalize() + "_v2"   # bump when the code changes
-    path = folder + "/" + name
-    if u.EditorAssetLibrary.does_asset_exist(path):
-        return u.load_asset(path)
-    m = u.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, u.Material, u.MaterialFactoryNew())
+    m, new = get_or_make("M_PP_" + kind.capitalize() + "_v2", u.Material, u.MaterialFactoryNew())   # bump v2 when the code changes
+    if not new:
+        return m
     m.set_editor_property("material_domain", u.MaterialDomain.MD_POST_PROCESS)
     m.set_editor_property("blendable_location", u.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
     L = u.MaterialEditingLibrary
@@ -141,13 +156,9 @@ def finish(s, style, look, k):
     for kind in sorted(style, key=order.index):
         m = stylize_material(kind)
         mi = u.MaterialEditingLibrary   # one saved instance per pass and size
-        inst_path = "/Game/Autopilot/Looks/MI%s_%s" % (m.get_name()[1:], str(style[kind]).replace(".", "_"))   # versioned with its material
-        if u.EditorAssetLibrary.does_asset_exist(inst_path):
-            inst = u.load_asset(inst_path)
-        else:
-            f = u.MaterialInstanceConstantFactoryNew()
-            inst = u.AssetToolsHelpers.get_asset_tools().create_asset(inst_path.rsplit("/", 1)[1], "/Game/Autopilot/Looks", u.MaterialInstanceConstant, f)
-            assert inst, "could not make %s; a deleted asset of that name may still be loaded: restart the editor" % inst_path
+        inst, new = get_or_make("MI%s_%s" % (m.get_name()[1:], str(style[kind]).replace(".", "_")), u.MaterialInstanceConstant,
+                                u.MaterialInstanceConstantFactoryNew())   # named after its material, so a new material gets new instances
+        if new or inst.parent != m:
             mi.set_material_instance_parent(inst, m)
             mi.set_material_instance_scalar_parameter_value(inst, "Amount", float(style[kind]))
             u.EditorAssetLibrary.save_loaded_asset(inst)

@@ -1,0 +1,53 @@
+# Roadmap
+
+6 of 33 done.
+
+Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
+
+## Done so far
+
+- [x] Offline checks of ue.py, bridge, sandbox scripts and recipes. all checks passed (2026-12-15)
+- [x] Retarget animations between skeletons (`character/retarget.py`). skeleton recognised: True, animations made: 2 of 2, unmatched chains: 0 (live, Unreal 5.8.4, Windows, 2026-12-15)
+- [x] Costume parts follow the body (`character/dress.py`). part follows body: True, hand gap 0.00 cm (live, Unreal 5.8.4, Windows, 2026-12-15)
+- [x] Characters acting in film shots (`ANIMATIONS` in `build_reel.py`). animation sections in the shot: Tutorial_Walk_Fwd, Tutorial_Idle (live, Unreal 5.8.4, Windows, 2026-12-15)
+- [x] Stylize passes compile and attach: toon, painting, pixel art (`look/grade.py`). toon, painting, pixel art; problems: none (live, Unreal 5.8.4, Windows, 2026-12-15)
+
+## 1. Finish what exists
+
+- [ ] No editor crash when a render starts with the bridge on (Python crashed twice at render start). Test written, not run live yet
+- [x] Every colour look moves the picture the way its name says (measured with scopes). 11 looks measured; wrong: none (live, Unreal 5.8.4, Windows, 2026-12-15)
+- [ ] Chaos Cloth on a costume part, live. No test yet
+- [ ] Groom hair and fur bound to a character, live. No test yet
+- [ ] MetaHuman created and animated, live. No test yet
+- [ ] Switchable outfits with Mutable, live. No test yet
+- [ ] Motion Matching locomotion, live. No test yet
+- [ ] Stylized looks checked in a moving render (flicker, speed). No test yet
+- [ ] Works on macOS. No test yet
+- [ ] Works on Linux. No test yet
+- [ ] Works on the next Unreal version after 5.8. No test yet
+
+## 2. Game development
+
+- [ ] Gameplay basics: Enhanced Input, Game Mode, Player Controller, movement, cameras, save games. No test yet
+- [ ] Menus and HUD (UMG). No test yet
+- [ ] Enemies and NPCs: Behavior Trees, StateTree, navigation. No test yet
+- [ ] Abilities and combat (Gameplay Ability System). No test yet
+- [ ] Game sound: MetaSounds, 3D sound, music. No test yet
+- [ ] Destruction, vehicles, physics games. No test yet
+- [ ] Multiplayer: replication, testing with several players. No test yet
+- [ ] Big open worlds: World Partition, HLOD, Data Layers. No test yet
+- [ ] Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets. No test yet
+
+## 3. Shipping a game
+
+- [ ] Packaged playable build (Windows first, then Android and consoles). No test yet
+- [ ] Automation and Functional Tests, run on every change. No test yet
+- [ ] Source control for Unreal: Git LFS or Perforce, file locking. No test yet
+- [ ] Mobile, VR (OpenXR), localisation. No test yet
+
+## 4. The plugin itself
+
+- [ ] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. **Failing:** agents: colorist (2026-12-15)
+- [ ] Slash commands for common jobs: status, picture of the view, safe save. **Failing:** commands: none (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 6 live tests, not passing: render-crash (2026-12-15)
+- [ ] CHANGELOG.md and an install section in the README. **Failing:** CHANGELOG.md missing, install section found (2026-12-15)

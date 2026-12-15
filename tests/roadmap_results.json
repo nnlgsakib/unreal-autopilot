@@ -1,0 +1,77 @@
+{
+ "changelog-install": {
+  "detail": "CHANGELOG.md missing, install section found",
+  "how": "offline",
+  "ok": false,
+  "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "character-dress": {
+  "detail": "part follows body: True, hand gap 0.00 cm",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
+ "character-retarget": {
+  "detail": "skeleton recognised: True, animations made: 2 of 2, unmatched chains: 0",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
+ "colour-looks": {
+  "detail": "11 looks measured; wrong: none",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
+ "film-animations": {
+  "detail": "animation sections in the shot: Tutorial_Walk_Fwd, Tutorial_Idle",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
+ "live-suite": {
+  "detail": "6 live tests, not passing: render-crash",
+  "how": "offline",
+  "ok": false,
+  "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "look-stylize": {
+  "detail": "toon, painting, pixel art; problems: none",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
+ "more-agents": {
+  "detail": "agents: colorist",
+  "how": "offline",
+  "ok": false,
+  "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "offline-tools": {
+  "detail": "all checks passed",
+  "how": "offline",
+  "ok": true,
+  "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "slash-commands": {
+  "detail": "commands: none",
+  "how": "offline",
+  "ok": false,
+  "os": "Windows",
+  "when": "2026-12-15"
+ }
+}
