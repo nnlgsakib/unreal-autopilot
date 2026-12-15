@@ -46,7 +46,11 @@ Tested in an empty project: 81 crates landed only on floor and table tops, 9 con
 - **Dust in the beam:** an unlit (emissive) mote material glows in the shade like fireflies. Default Lit, translucent, lighting mode `Surface Per Pixel Lighting`, with only a trace of emissive, shows motes only where the sun hits (tested).
 - **Volumetric fog distance** of about 50 m keeps the shafts inside the cave and stops sunlit fog outside washing the far opening white. Put something sunlit behind the opening (a cliff of big rocks with plants) so it is not empty sky.
 - **Find what is on screen:** trace from the camera through the pixel to get the actor. When deleting a rock, also delete plants inside its bounds, or they float.
-- Still needs hand work: real ivy or vines (none were in the test project), flat stacked ledges, wet dark band at the waterline.
+- **Ripple light on walls** (sun bouncing off lit water): `scripts/world/water_bounce.py`. It finds where the sun lands on the water by traces, puts a spot light there pointing up, and gives it a light function with animated caustic lines projected from that point. The Water plugin's own caustic light functions need pre-generated textures and are black by default. Ripple size `scale` 4 and 220 candelas looked right; a smaller scale makes broad blurry patches.
+- **Wet rock at the waterline:** one big decal box over the cave (projecting down), translucent deferred decal, dark base colour, roughness 0.12, opacity from world height (wet to about 40 cm above the water, gone by 110 cm, with a little wobble so the line is not straight).
+- **Final polish that helped:** Lumen final gather, reflection and scene quality 2; contrast 1.08; warm highlights and slightly cool shadows; vignette about 0.3 (0.45 crushed the corners); grain 0.12; depth of field f/2.8 focused 26 m; sun temperature 5600 K. Exposure -3.5 EV100 for this cave.
+- **Save after every step.** A power cut during this test reset the PC; only the steps after the last save were lost, and one script file written just before was left full of null bytes. Check files with null bytes after any crash.
+- Still needs hand work: real ivy or vines (none were in the test project), flat stacked ledges.
 
 ## Light by kind of place
 

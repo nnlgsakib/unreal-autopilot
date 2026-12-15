@@ -15,7 +15,7 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
-| **Recipes** | PCG scatter on landscapes or any surface (floors, roofs, caves, ceilings), cave builder (walls, roof opening with sun shaft, water, fog), Gaea maps to Unreal, nature masks, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
+| **Recipes** | PCG scatter on landscapes or any surface (floors, roofs, caves, ceilings), cave builder (walls, roof opening with sun shaft, water, fog), ripple light bounced from water onto walls, Gaea maps to Unreal, nature masks, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
 
 The plugin does not contain the MCP server itself. That is part of Unreal Engine.
 
@@ -87,6 +87,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | `scatter.py`, `volume.py`, `grass_type.py`, `lake_mist.py` | Ran live on a test landscape. Found and fixed: scatter spawned nothing (mesh attribute not set), grass type could not be created by the sandbox |
 | `scatter.py` with `"surface": "any"` | Ran live in an empty project: crates on floor and table tops only, cones hung from a tagged ceiling. Found and fixed: wrong input pin name on the raycast node |
 | `world/cave.py` | Built a sea cave in an empty project from Megascans boulders and compared it with a reference photo: roof opening with sun shaft, open far end, reflections, warm rock. Found and fixed on the way: rocks crossing the tunnel (fixed scale), roof opening blocked (pivots at the base; now cut by traces), white or teal cave (exposure and fog colour) |
+| `world/water_bounce.py` | Ran live in the test cave: moving caustic lines on the roof and wall above the sunlit water |
 | `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
 | `make_cloud.py` | Crashed the editor once on a bad path; now stops with a message first (tested). Cloud bank seen in a test shot, sliding away |
 | `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |

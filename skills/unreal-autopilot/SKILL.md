@@ -59,7 +59,7 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 |---|---|---|
 | Connect, launch, after a restart | `references/setup.md` | `ue.py` |
 | Calling tools, screenshots, window control, Fab | `references/control.md` | `ue.py`, `bridge.py` |
-| **Any environment**: rooms, buildings, cities, caves, sci-fi, underwater, space, stylized; blockout, light by mood, dressing | `references/environments.md` | `sandbox/scatter.py` (`"surface": "any"`), `sandbox/volume.py`, `world/cave.py` |
+| **Any environment**: rooms, buildings, cities, caves, sci-fi, underwater, space, stylized; blockout, light by mood, dressing | `references/environments.md` | `sandbox/scatter.py` (`"surface": "any"`), `sandbox/volume.py`, `world/cave.py`, `world/water_bounce.py` |
 | Open terrain from heightmaps (Gaea, World Machine, real elevation), landscape material, water, sunset, ground mist | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
 | Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
 | Camera shots, reel, sound, render | `references/film.md` | `film/` |
