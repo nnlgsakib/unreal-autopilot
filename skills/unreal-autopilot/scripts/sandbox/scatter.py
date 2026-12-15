@@ -61,5 +61,9 @@ def run():
     for a, b, pin in ((land, points, "Surface"), (points, density, "Point"), (mask, density, "BaseTexture"), (density, chance, "In"),
                       (chance, keep, "In"), (keep, move, "In"), (move, pick, "In"), (meshes, pick, "Match Data"), (pick, spawn, "In")):
         t("ConnectNodePins", fromNode=a, fromPinLabel="Out", toNode=b, toPinLabel=pin)
-    # Check paramOverrides in the answer: the mesh selector of the spawner must read the attribute "Mesh".
+    if not c["skinned"]:   # the spawner must pick its mesh from the attribute "Mesh"; without this nothing spawns (tested 5.8.4)
+        t("UpdateNode", node=spawn, nodeTitle="", jsonParams=json.dumps({"meshSelectorType": {"refPath": "/Script/PCG.PCGMeshSelectorByAttribute"}}))
+        sel = t("GetNodeInfo", node=spawn)["paramOverrides"]["meshSelectorParameters"]
+        execute_tool("editor_toolset.toolsets.object.ObjectTools.set_properties", json.dumps({"instance": sel, "values": json.dumps({"attributeName": "Mesh"})}))
+    # Skinned spawner: check paramOverrides in the answer and set its mesh attribute the same way.
     return {"spawner": spawn, "info": t("GetNodeInfo", node=spawn)}

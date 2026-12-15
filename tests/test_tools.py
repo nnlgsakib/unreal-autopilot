@@ -33,7 +33,7 @@ TOOLS = {   # tool: (required, optional)
     "ObjectTools.set_properties": ("instance values", ""), "ObjectTools.get_properties": ("instance properties", ""),
     "ActorTools.get_components": ("actor", "component_type"),
     "DataAssetTools.create": ("folder_path asset_name asset_type", ""),
-    "PCGToolset.SpawnGraphInstance": ("graph name transform jsonParams", ""), "PCGToolset.GetNodeInfo": ("node", ""),
+    "PCGToolset.SpawnGraphInstance": ("graph name transform jsonParams", ""), "PCGToolset.GetNodeInfo": ("node", ""), "PCGToolset.UpdateNode": ("node jsonParams nodeTitle", ""),
     "PCGToolset.GetGraphStructure": ("graph", ""), "PCGToolset.ExecuteGraphInstance": ("pCGVolume", ""),
     "PCGToolset.AddNode": ("graph nativeNodeType nodeName jsonParams nodeTitle nodeComment", "xPositionIdx yPositionIdx"),
     "PCGToolset.ConnectNodePins": ("fromNode fromPinLabel toNode toPinLabel", ""), "PCGToolset.SetGraphParams": ("graph params", ""),
@@ -53,10 +53,11 @@ def sandbox(name, config, scene=()):
         if short == "ObjectTools.set_properties":
             store.setdefault(args["instance"]["refPath"], {}).update(json.loads(args["values"]))
         return {"returnValue": {
-            "SceneTools.find_actors": [{"refPath": "/Lvl:" + n} for n in scene if args.get("name") and args["name"] in n], "AssetTools.exists": False,
-            "PCGToolset.GetGraphStructure": {"nodes": []}, "PCGToolset.SpawnGraphInstance": {"actor": r},
+            "SceneTools.find_actors": [{"refPath": "/Lvl:" + n} for n in scene if args.get("name") and args["name"] in n], "AssetTools.exists": "/GT_" in args.get("path", ""),   # grass types must exist already
+            "PCGToolset.GetGraphStructure": {"nodes": []}, "PCGToolset.GetNodeInfo": {"paramOverrides": {"meshSelectorParameters": {"refPath": "/Fake/Sel"}}}, "PCGToolset.SpawnGraphInstance": {"actor": r},
             "ActorTools.get_components": [{"refPath": "/Lvl:a.StaticMeshComponent0"}, {"refPath": "/Lvl:a.PCG Component"}, {"refPath": "/Lvl:a.HeightFogComponent0"}],
             "ObjectTools.get_properties": json.dumps(store.get(args.get("instance", {}).get("refPath"), {})),
+            "NiagaraToolset_System.GetStackIssues": {"issues": [{"severity": "Info"}, {"severity": "Error"}]},
             "SceneTools.get_current_level": "/Game/Map"}.get(short, r)}
     scope = {"execute_tool": execute_tool}
     exec(ue.with_config((ROOT / "sandbox" / name).read_text("utf-8"), json.dumps(config)), scope)
@@ -65,6 +66,7 @@ def sandbox(name, config, scene=()):
 
 def test_recipes():
     _, calls = sandbox("scatter.py", {"meshes": ["/Game/A/SM_Tree"], "name": "Pine"})
+    assert ("ObjectTools.set_properties", {"instance": {"refPath": "/Fake/Sel"}, "values": '{"attributeName": "Mesh"}'}) in calls
     assert sum(c[0] == "PCGToolset.ConnectNodePins" for c in calls) == 9
     mask = next(json.loads(a["jsonParams"]) for n, a in calls if a.get("nativeNodeType") == "Get Texture Data")
     assert mask["colorChannel"] == "Red" and mask["bUseAbsoluteTransform"] and mask["transform"]["scale"]["x"] == 400000
@@ -79,7 +81,8 @@ def test_recipes():
         pass
     _, calls = sandbox("lake_mist.py", {"water_cm": 10080}, ["ExponentialHeightFog_0"])
     assert any("volumetricFogDistance" in a.get("values", "") for n, a in calls)
-    _, calls = sandbox("niagara_inspect.py", {"system": "/Game/FX/NS_Fire.NS_Fire"})
+    r, calls = sandbox("niagara_inspect.py", {"system": "/Game/FX/NS_Fire.NS_Fire"})
+    assert r["issues"] == [{"severity": "Error"}]
     assert [n for n, _ in calls] == ["NiagaraToolset_System.GetSystemSummary", "NiagaraToolset_System.GetSystemCompileState",
                                      "NiagaraToolset_System.GetStackIssues"] and calls[0][1]["system"]["refPath"] == "/Game/FX/NS_Fire.NS_Fire"
 
@@ -195,6 +198,10 @@ def test_small_things(tmp):
 
 
 def test_new_things(tmp):
+    os.environ["MSYSTEM"] = "MINGW64"
+    assert ue.unmangle("C:/Program Files/Git/Game/Test/M_X") == "/Game/Test/M_X" and ue.unmangle("-10") == "-10"
+    del os.environ["MSYSTEM"]
+    assert ue.unmangle("C:/Program Files/Git/Game/Test/M_X") == "C:/Program Files/Git/Game/Test/M_X"
     snap = 'window "Main"\n panel "Import"\n  button "Import" [ref=b7]\n  textbox "Heightmap File" [ref=tb2]\n panel "Other"\n  text "Imported 3"'
     hits = ue.find_widgets(snap, "import")
     assert hits[1].startswith('button "Import" [ref=b7]') and hits[1].endswith('panel "Import"') and len(hits) == 3, hits

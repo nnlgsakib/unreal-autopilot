@@ -12,7 +12,7 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
 | **Skill** | How to work safely in the editor, plus guides for: control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
-| **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`). Works even when the MCP connection of your chat is down |
+| **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
 | **Recipes** | Gaea maps to Unreal, nature masks, PCG scatter, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
@@ -77,9 +77,15 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | `bridge.py` | Ran live: filled the render queue, opened Sequencer |
 | Continuing a stopped render (`make_render_presets.py FRAME`) | Same steps ran live in the original project; continued a 4K render from frame 1740 |
 | `ue.py engine`, `new_project.py` | Run on a real Unreal 5.8.4 install; the made project matches the engine template |
-| `ue.py build`, `cpp.md` example class | Built a new C++ project and the guide's `ASpinningActor` on Unreal 5.8.4 with Visual Studio 2022: succeeded. Live Coding in the editor is not yet tested |
-| `ue.py ui`, Blueprint, C++ and Niagara guides, `niagara_inspect.py` | Written from the engine's tool source and used by hand in the original project, but the `ui` command and `niagara_inspect.py` are **not yet run in a live editor** |
-| The general versions of the sandbox and film scripts | **Not yet run in a live editor.** Checked with stand-ins and against the real tool inputs |
+| `ue.py build`, Live Coding, `cpp.md` example class | Full build of a new C++ project, then the guide's `ASpinningActor` added with Live Coding in the open editor, placed, and turning in Play mode |
+| `new_project.py` opened in the editor | MCP started by itself, all toolsets loaded |
+| `ue.py ui` | All ten actions ran live: windows, find (with `--source`), click, type, key, select, hover, drag, shot, wait |
+| Blueprint guide | Blueprint made, logic written as text, compiled, placed; Play mode printed the expected lines |
+| Niagara guide, `niagara_inspect.py` | System from a template, emitter added, values, HLSL expression, user parameter and link set, placed copy changed, sparks seen in the viewport |
+| `scatter.py`, `volume.py`, `grass_type.py`, `lake_mist.py` | Ran live on a test landscape. Found and fixed: scatter spawned nothing (mesh attribute not set), grass type could not be created by the sandbox |
+| `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
+| `make_cloud.py` | Crashed the editor when given a bad path; now stops with a message first. Not yet rerun |
+| `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |
 
 Please open an issue if something fails on your machine.
 

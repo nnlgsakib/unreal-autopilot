@@ -50,3 +50,9 @@ First `ue.py status`, then `ue.py log "Error|Failed|memory|capacity" -n 40`.
 2. Record a short piece: `film/pictures.py record a.mkv X Y W H`. Measure it with `flicker`.
 3. Switch one suspect off with a console value, record again, compare the numbers, put the value back.
 4. Change the thing that moved the number. Record again, and look at it moving.
+
+## Crashes from Python scripts
+
+- Check every asset that a script makes or loads before using it. `create_asset` returns `None` for a bad path, and passing `None` into `MaterialEditingLibrary` crashed the editor (access violation in `python311` under `UnrealEditor-MaterialEditor`).
+- Git Bash on Windows rewrites arguments like `/Game/X` into `C:/Program Files/Git/Game/X`. `ue.py py` turns them back; for other programs set `MSYS_NO_PATHCONV=1`.
+- A crash with only `python311` and `ntdll` in the stack happened once right after `make_render_presets.py` on a freshly opened editor, and did not happen again on the next run. If it repeats, wait until the editor has finished loading before starting the bridge.

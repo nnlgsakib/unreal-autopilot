@@ -58,7 +58,8 @@ A new dependency (for example `"Niagara"`, `"UMG"`, `"EnhancedInput"`) goes into
 | Change | How |
 |---|---|
 | Code inside function bodies, editor open | Live Coding: `ue.py call LiveCodingToolset.LiveCodingToolset CompileLiveCoding`. It waits and returns compiler errors. Needs the `LiveCodingToolset` plugin (not part of All Toolsets) and Live Coding on in Editor Preferences |
-| New class, new `UPROPERTY`/`UFUNCTION`/`UCLASS`, changed header layout, new module or dependency | Save everything, ask the user to close the editor, `python ue.py build`, then open the editor again. Live Coding cannot safely change class layouts |
+| A brand-new class (new files) | Live Coding works in 5.8: tested with `ASpinningActor` above, compiled in 10 s, placed with `SceneTools.add_to_scene_from_class` (`/Script/<Module>.SpinningActor`) and it turned in Play. It warns that packaging may fail if assets reference the new type, so do a full build before packaging |
+| Changed layout of an existing class (added or removed `UPROPERTY`, changed parent), new module or dependency | Save everything, ask the user to close the editor, `python ue.py build`, then open the editor again. Live Coding cannot safely change existing class layouts |
 | Editor will not open after a change ("modules are missing or built with a different engine version") | `python ue.py build`, read the first error |
 
 `ue.py build` refuses while the editor has the project open. It prints the full build output; fix the **first** `error` line, then build again. The full log is in `%LOCALAPPDATA%/UnrealBuildTool/Log.txt`.

@@ -1,4 +1,4 @@
-# Creates or refills a Landscape Grass Type. Connect it to a Landscape Grass Output node in the landscape material afterwards.
+# Fills a Landscape Grass Type (create it first through the bridge, see the error text). Connect it to a Landscape Grass Output node in the landscape material afterwards.
 # python ue.py script grass_type.py '{"asset": "/Game/Biomes/GT_Meadow", "varieties": [{"mesh": "/Game/Plants/SM_Grass", "density": 30}]}'
 import json
 
@@ -21,8 +21,9 @@ def run():
     folder, name = c["asset"].rsplit("/", 1)
     g = {"refPath": c["asset"] + "." + name}
     if not t("editor_toolset.toolsets.asset.AssetTools.exists", path=c["asset"]):
-        g = t("editor_toolset.toolsets.data_asset.DataAssetTools.create", folder_path=folder, asset_name=name,
-              asset_type={"refPath": "/Script/Landscape.LandscapeGrassType"})
+        # No sandbox tool can make this type (DataAssetTools refuses it). One line through the bridge does:
+        raise ValueError("Create it first: ue.py py with  unreal.AssetToolsHelpers.get_asset_tools().create_asset(%r, %r, "
+                         "unreal.LandscapeGrassType, unreal.LandscapeGrassTypeFactory())  then run this again" % (name, folder))
     num = lambda x: {"default": x, "perPlatform": {}}
     qual = lambda x: {"default": x, "perQuality": {}}
     out = []

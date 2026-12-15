@@ -14,6 +14,7 @@ PITCH, YAW = float(sys.argv[2]), float(sys.argv[3])
 L, P = u.MaterialEditingLibrary, u.MaterialProperty
 path = DIR + "/" + NAME
 m = u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else u.AssetToolsHelpers.get_asset_tools().create_asset(NAME, DIR, u.Material, u.MaterialFactoryNew())
+assert m, "could not make %s; the path must start with /Game/" % path   # a None material crashes the material editor functions
 L.delete_all_material_expressions(m)
 m.set_editor_property("material_domain", u.MaterialDomain.MD_VOLUME)
 m.set_editor_property("blend_mode", u.BlendMode.BLEND_ADDITIVE)

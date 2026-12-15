@@ -36,6 +36,24 @@ Places in a system are given as a stack reference: system, emitter name, script 
 6. **Check after every few edits:** `GetSystemCompileState` and `GetStackIssues`. Open the system once in the editor (`EditorAppToolset.OpenEditorForAsset`): some stack errors only appear then.
 7. **Look at it:** place it (`SceneTools.add_to_scene_from_asset`), frame it with `SetCameraTransform`, wait a few seconds, `CaptureViewport`. A burst needs a picture at the right moment: let a Sequencer track or `ue.py frame` decide the time instead of hoping.
 
+## Input formats that work (tested on 5.8.4)
+
+- Stack reference: `{"system": {"refPath": "/Game/FX/NS_Fire.NS_Fire"}, "emitterName": "Sparks", "scriptName": "EmitterUpdateScript", "moduleName": "SpawnRate", "inputNameStack": ["SpawnRate"]}`. Script names: `EmitterSpawnScript`, `EmitterUpdateScript`, `ParticleSpawnScript`, `ParticleUpdateScript`. Module and input names exactly as `GetEmitterTopology` prints them (`InitializeParticle`, `Lifetime Min`).
+- `SetStackInputData` `inputData` is `{"struct": {"refPath": KIND}, "value": {...}}`:
+
+| KIND | value |
+|---|---|
+| `/Script/Niagara.NiagaraFloat` (also `NiagaraInt32`, `NiagaraBool`) | `{"value": 400}` |
+| `/Script/CoreUObject.Vector3f`, `LinearColor`, `Vector2f`, `Rotator`; `/Script/Niagara.NiagaraPosition` | `{"x":..}` or `{"r":..,"g":..,"b":..,"a":..}` |
+| `/Script/NiagaraEditor.NiagaraExt_StackInputData_HlslExpression` | `{"hlslExpression": "200 + 100 * sin(Engine.Time)"}` |
+| `/Script/NiagaraEditor.NiagaraExt_StackInputData_Linked` | `{"linkedVariable": {"name": "User.SparkRate", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}}}` |
+| `..._StackInputData_DynamicInput`, `..._Enum`, `..._DataInterface` | `{"dynamicInputAsset": ...}`, `{"enum", "enumName", "displayName"}`, `{"propertyValues": ...}` |
+
+- `AddUserVariables`: `{"system": ..., "variablesToAdd": [{"name": "SparkRate", "description": "...", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}}, "defaultValue": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"}, "value": {"value": 300}}}]}`. The name gets `User.` in front by itself.
+- Per placed copy: `ActorTools.get_components` on the Niagara actor gives `NiagaraComponent0`; then `NiagaraToolset_Component.SetVariable` with `{"component": ..., "variable": {"name": "User.SparkRate", "type": ..., "value": ...}}`.
+- `GetSystemCompileState` right after an edit says `bIsCompiling: true`; ask again a moment later.
+- Picture: `ue.py shot FILE --wait 3` (the bridge). `CaptureViewport` needs a full `captureTransform`.
+
 ## How complex effects are made
 
 Big effects are layers, each an emitter (or one emitter with several renderers):

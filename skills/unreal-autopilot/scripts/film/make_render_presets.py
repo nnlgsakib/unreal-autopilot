@@ -9,6 +9,9 @@ import sys
 
 import unreal as u
 
+if not hasattr(u, "MoviePipelinePrimaryConfig"):
+    raise RuntimeError("Movie Render Queue is off. Ask the user to enable the MovieRenderPipeline plugin (PluginToolset.SetPluginEnabled) and restart the editor.")
+
 ground = lambda x, y: 0.0   # poses do not matter here
 ahead = lambda p, yaw, d: p
 on_ground = lambda p, up, pitch, yaw: (*p, up, pitch, yaw)

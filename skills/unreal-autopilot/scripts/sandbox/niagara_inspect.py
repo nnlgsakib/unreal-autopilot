@@ -14,10 +14,10 @@ def run():
 
     def t(tool, **k):
         r = execute_tool("NiagaraToolsets.NiagaraToolset_System." + tool, json.dumps(k))
-        return r["returnValue"] if "returnValue" in r else r
+        return json.loads(json.dumps(r["returnValue"] if "returnValue" in r else r))   # plain dictionaries: the strict ones refuse .get defaults
 
     return {
         "summary": t("GetSystemSummary", system=s),
         "compile": t("GetSystemCompileState", system=s),
-        "issues": t("GetStackIssues", system=s),
+        "issues": [i for i in t("GetStackIssues", system=s)["issues"] if i.get("severity") != "Info"],   # info notes are long upgrade texts
     }

@@ -11,9 +11,9 @@ Toolset: `editor_toolset.toolsets.blueprint.BlueprintTools`. Run `describe_tools
 5. Logic: write it as text with the graph language below.
 6. `compile_blueprint` with `warnings_as_errors: true`. Read the result and the log (`ue.py log "Blueprint|Kismet|Compile" -n 30`).
 7. Default values: `get_default_object`, then `ObjectTools.set_properties` on it.
-8. Use it: `SceneTools.add_to_scene_from_asset`, then `EditorAppToolset.StartPIE`, read the log, `StopPIE`. `Print String` lines show in the log as `LogBlueprintUserMessages`.
+8. Use it: `SceneTools.add_to_scene_from_asset`, then `EditorToolset.EditorAppToolset.StartPIE` with `{"options": {}}` (an empty input is refused), wait a few seconds, read the log, `StopPIE`. `Print String` lines show in the log as `LogBlueprintUserMessages`.
 
-Save with `AssetTools.save_assets`.
+Save with `AssetTools.save_assets` and `{"asset_paths": ["/Game/.../BP_Name"]}`.
 
 ## Logic as text: the graph language
 
@@ -24,20 +24,32 @@ The best way to read or write Blueprint logic. Call `get_graph_dsl_docs` once pe
 - `write_graph_dsl(graph, code)` builds the nodes and compiles. Old nodes that are no longer reached from an event are deleted, so send the complete graph, not a fragment.
 - Node names are type IDs: find them with `find_node_types(graph, "PrintString")` and their pins with `get_node_type_pins(graph, type_id)`. Do not guess them.
 
-Example with node names taken from the engine's own tests (`Score` is a float variable made with `add_variable` first):
+- **Each graph gets its own `write_graph_dsl` call.** Events go to `EventGraph`. A function needs its graph first: `add_function_graph`, then `add_function_param` for each input (`input_param: true`) and output (`false`), then `get_graph` with the function name and write only that `fn` into it. An `fn` sent to `EventGraph` fails with `AddEvent|DoubleIt does not exist`.
+
+Tested example (`Score` is a float variable made with `add_variable` first). Into `EventGraph`:
 
 ```lisp
 (event EventBeginPlay
   (Development|PrintString :InString "started" :Duration 5.0)
   (for i (range 3)
     (Development|PrintString i)))
+```
 
+Into graph `DoubleIt` (input `Value` float, output `Result` float):
+
+```lisp
 (fn DoubleIt (Value)
   (return (* Value 2)))
+```
 
+Into graph `AddScore` (input `Amount` float):
+
+```lisp
 (fn AddScore (Amount)
   (Variables|Default|SetScore (+ (Variables|Default|GetScore) Amount)))
 ```
+
+In Play mode the log then shows `started`, `0`, `1`, `2`.
 
 `Custom|Name` after `event` makes a custom event.
 

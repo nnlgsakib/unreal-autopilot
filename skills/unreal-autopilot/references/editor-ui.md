@@ -30,7 +30,9 @@ Raw tool names, for `call_tool` or sandbox scripts: `Windows`, `Snapshot` (`ref`
 ## Known behaviour
 
 - References like `b12` and `tb4` are new after every editor restart and when a panel rebuilds.
-- In Landscape mode a click only focuses tabs and buttons. Follow it with `ui key SpaceBar`.
+- A click often only focuses a button or tab: the editor toolbar (Play, Stop), Landscape mode and others. If nothing happened, follow it with `ui key SpaceBar` (tested: Play starts, Stop stops). Check the result with `find` or `shot`, do not trust the `true` that click returns.
+- Toolbar buttons with only an icon (Settings, Platforms, add actor) have no text. Find them by position in a `shot`, or by a neighbour with text, or use the menu bar instead.
+- `find`, `shot` and `wait` read the front window. Dialogs and tool windows like Message Log become the front window: `ui windows`, then `ui windows select N` or `ui windows close N`.
 - Do not write to editor-mode settings objects under `/Engine/Transient` while their panel is open. That crashed the editor. Type into the panel instead.
 - A modal dialog (a question with OK or Cancel, "create layer info", "save changes") blocks every other MCP call until it is answered. `ui windows` shows it. Answer it with `ui click`, or tell the user exactly which button to press.
 - A long action, such as a landscape import, can make the call time out while it keeps working. `ui wait` or watch the log, and never press twice.

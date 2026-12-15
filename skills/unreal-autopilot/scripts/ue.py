@@ -24,6 +24,7 @@ Without the editor's help:
   front                          bring the editor window to the front (Windows)
   engine                         engine folder, version, and where its source and tool code are
   build [--config Development]   compile the project's C++ with the editor closed (with it open: Live Coding)
+  plugin NAME [--off]            switch a plugin on or off in the .uproject (ask the user first; works after a restart)
 
 The project is found from --project, UNREAL_PROJECT, the current folder, or the running editor.
 """
@@ -245,6 +246,12 @@ def build_command(project, engine, config="Development"):
     return [str(engine / "Build/BatchFiles" / plat / "Build.sh"), target, plat, config, "-Project=%s" % uproject, "-WaitMutex"]
 
 
+def unmangle(x):
+    """Git Bash turns /Game/X into C:/Program Files/Git/Game/X before Python sees it. Turn it back."""
+    m = re.match(r"[A-Za-z]:[\\/].*?[\\/]((Game|Engine|Script)[\\/].*)", x)
+    return "/" + m.group(1).replace("\\", "/") if os.environ.get("MSYSTEM") and m and not os.path.exists(x) else x
+
+
 # ---- the editor window (Slate)
 
 def find_widgets(snapshot, text, limit=40):
@@ -258,7 +265,7 @@ def find_widgets(snapshot, text, limit=40):
     return out[:limit] + (["... %d more, narrow it with a root ref" % (len(out) - limit)] if len(out) > limit else [])
 
 
-UI_HELP = {"windows": "", "find": "TEXT [ROOT_REF] [--source] [--depth 60]", "click": "REF [--double] [--button right]",
+UI_HELP = {"windows": "[select N | close N] (find, shot and wait read the front window)", "find": "TEXT [ROOT_REF] [--source] [--depth 60]", "click": "REF [--double] [--button right]",
            "type": "REF TEXT [--submit]", "key": "KEY, like Enter or Ctrl+S", "select": "COMBOBOX_REF OPTION_TEXT", "hover": "REF",
            "drag": "FROM_REF TO_REF", "shot": "[REF] [--out file.png]", "wait": "TEXT [--gone] (polls up to --timeout seconds)"}
 UI_NEEDS = {"find": 1, "click": 1, "type": 2, "key": 1, "select": 2, "hover": 1, "drag": 2, "wait": 1}
@@ -268,7 +275,7 @@ def ui(mcp, a):
     S = lambda tool, args: mcp.value(SLATE, tool, args)
     x = a.args
     if a.action == "windows":
-        return S("Windows", {"action": "list"})
+        return S("Windows", {"action": x[0], "index": int(x[1])} if len(x) == 2 else {"action": "list"})
     if a.action == "find":   # find TEXT [ROOT_REF]; --source adds the C++ file and line that made each widget
         snap = S("Snapshot", {"ref": x[1] if len(x) > 1 else "", "maxDepth": a.depth, "bIncludeSourceLocations": a.source})
         return find_widgets(snap if isinstance(snap, str) else json.dumps(snap, indent=1), x[0]) or "nothing with %r" % x[0]
@@ -285,10 +292,10 @@ def ui(mcp, a):
     if a.action == "drag":
         return S("Drag", {"startRef": x[0], "endRef": x[1]})
     if a.action == "shot":   # shot [REF]: the active window, or one widget
-        _, pics = mcp.call(SLATE, "Screenshot", {"ref": x[0] if x else ""})
-        if not pics:
+        v = S("Screenshot", {"ref": x[0] if x else ""})   # the picture comes back as the return value, not as MCP image content
+        if not isinstance(v, dict) or not v.get("data"):
             raise Fail("No picture came back")
-        pathlib.Path(a.out).write_bytes(base64.b64decode(pics[0]["data"]))
+        pathlib.Path(a.out).write_bytes(base64.b64decode(v["data"]))
         return "saved %s" % pathlib.Path(a.out).resolve()
     if a.action == "wait":   # wait TEXT: until it shows up (or with --gone, until it is gone)
         end = time.time() + a.timeout
@@ -386,10 +393,11 @@ def main(argv=None):
     for n in ("status", "toolsets", "bridge", "bridge-stop", "front", "engine"):
         cmd(n)
     cmd("build", ("--config", {"default": "Development"}))
+    cmd("plugin", ("name",), ("--off", {"action": "store_true"}))
     cmd("ui", ("action", {"choices": ["windows", "find", "click", "type", "key", "select", "hover", "drag", "shot", "wait"]}),
         ("args", {"nargs": "*"}), ("--depth", {"type": int, "default": 60}), ("--source", {"action": "store_true"}),
         ("--button", {"default": "left"}), ("--double", {"action": "store_true"}), ("--submit", {"action": "store_true"}),
-        ("--gone", {"action": "store_true"}), ("--out", {"default": "window.png"}))
+        ("--gone", {"action": "store_true"}), ("--out", {"default": "window.png"}), ("--timeout", {"type": int, "default": 30}))
     cmd("describe", ("toolset",))
     cmd("call", ("toolset",), ("tool",), ("json", opt), ("--out", {"default": "capture.png"}))
     cmd("script", ("file",), ("json", opt))
@@ -427,7 +435,9 @@ def main(argv=None):
             out.write_bytes(base64.b64decode(c["data"]))
             print("saved", out.resolve())
     elif a.cmd == "script":
-        src = with_config(pathlib.Path(a.file).read_text("utf-8"), a.json)
+        f = pathlib.Path(a.file)
+        f = f if f.exists() else pathlib.Path(__file__).parent / "sandbox" / f.name   # bare names: the plugin's own scripts
+        src = with_config(f.read_text("utf-8"), a.json)
         v = Mcp(timeout=a.timeout).value(SANDBOX, "execute_tool_script", {"script": src})
         try:
             v = json.loads(v) if isinstance(v, str) else v
@@ -442,7 +452,7 @@ def main(argv=None):
         ask(proj(), "stop")
     elif a.cmd == "py":
         # Unreal has another working folder, so files named on the command line must get their full path.
-        rest = [pathlib.Path(x).resolve().as_posix() if os.path.isfile(x) else x for x in a.args]
+        rest = [pathlib.Path(x).resolve().as_posix() if os.path.isfile(x) else unmangle(x) for x in a.args]
         v = ask(proj(), "py", pathlib.Path(a.file).resolve().as_posix(), rest, timeout=a.timeout)
         if v["printed"]:
             print(v["printed"], end="")
@@ -477,6 +487,12 @@ def main(argv=None):
         print("\n".join(x[:400] for x in lines))
     elif a.cmd == "front":
         front()
+    elif a.cmd == "plugin":   # PluginToolset.SetPluginEnabled only changes memory and never writes the .uproject (5.8.4)
+        f = next(proj().glob("*.uproject"))
+        d = json.loads(f.read_text("utf-8"))
+        d["Plugins"] = [x for x in d.get("Plugins", []) if x["Name"] != a.name] + [{"Name": a.name, "Enabled": not a.off}]
+        f.write_text(json.dumps(d, indent="\t") + "\n", "utf-8")
+        print("%s %s in %s. Restart the editor to load it." % (a.name, "off" if a.off else "on", f))
     elif a.cmd == "engine":
         try:
             p = proj()
