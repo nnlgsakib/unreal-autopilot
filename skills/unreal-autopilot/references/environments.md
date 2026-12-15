@@ -50,7 +50,10 @@ Tested in an empty project: 81 crates landed only on floor and table tops, 9 con
 - **Wet rock at the waterline:** one big decal box over the cave (projecting down), translucent deferred decal, dark base colour, roughness 0.12, opacity from world height (wet to about 40 cm above the water, gone by 110 cm, with a little wobble so the line is not straight).
 - **Final polish that helped:** Lumen final gather, reflection and scene quality 2; contrast 1.08; warm highlights and slightly cool shadows; vignette about 0.3 (0.45 crushed the corners); grain 0.12; depth of field f/2.8 focused 26 m; sun temperature 5600 K. Exposure -3.5 EV100 for this cave.
 - **Save after every step.** A power cut during this test reset the PC; only the steps after the last save were lost, and one script file written just before was left full of null bytes. Check files with null bytes after any crash.
-- Still needs hand work: real ivy or vines (none were in the test project), flat stacked ledges.
+- **Noise when the camera moves:** catch it, do not guess. Move the viewport camera in a `register_slate_post_tick_callback` for a few seconds and take `ue.py ui shot` (the real viewport, with its motion history) mid-move, then crop the area. In the cave the "noise" was hanging cotton grass and tundra grass: thin pale tufts read as white flakes. Hanging ferns read clean. Film grain also changes every frame; keep it at 0 for moving shots.
+- **Water that reacts:** gentle Gerstner waves make the surface move and lap against rocks and break up reflections. The waves asset hides its wave field from Python, so put a `unreal.GerstnerWaterWaves(water_body)` with a `GerstnerWaterWaveGeneratorSimple` (12 waves, wavelength 1.8 to 9 m, amplitude 0.6 to 3.5 cm) straight into the water body's `water_waves`. The water material's rock-contact foam did not show on a custom water body in a cave, whatever its foam values.
+- **Lake bed colour:** mossy ground lit through teal water turns neon green. Use a desaturated sandy copy of its material (saturation 0.35) and let a little red through the water (`Absorption` about 22, 110, 115).
+- Still needs hand work: real ivy or vines (none were in the test project), flat stacked ledges, drips with splash rings.
 
 ## Light by kind of place
 
