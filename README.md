@@ -84,7 +84,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | Niagara guide, `niagara_inspect.py` | System from a template, emitter added, values, HLSL expression, user parameter and link set, placed copy changed, sparks seen in the viewport |
 | `scatter.py`, `volume.py`, `grass_type.py`, `lake_mist.py` | Ran live on a test landscape. Found and fixed: scatter spawned nothing (mesh attribute not set), grass type could not be created by the sandbox |
 | `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
-| `make_cloud.py` | Crashed the editor when given a bad path; now stops with a message first. Not yet rerun |
+| `make_cloud.py` | Crashed the editor once on a bad path; now stops with a message first (tested). Cloud bank seen in a test shot, sliding away |
 | `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |
 
 Please open an issue if something fails on your machine.

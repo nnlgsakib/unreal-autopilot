@@ -2,7 +2,8 @@
 
 python ue.py py make_cloud.py /Game/Cinematics/M_OpeningCloud <camera pitch> <camera yaw>
 The cloud is fixed to its box, so build_reel.py opens the view by sliding the box sideways.
-The level needs an Exponential Height Fog with Volumetric Fog on. `Density` and `Glow` are parameters.
+The level needs an Exponential Height Fog with Volumetric Fog on, and its Volumetric Fog View Distance must reach past the cloud
+(default 6000 cm = 60 m: a cloud 600 m away is invisible; 150000 works). `Density` and `Glow` are parameters.
 """
 import math
 import sys
