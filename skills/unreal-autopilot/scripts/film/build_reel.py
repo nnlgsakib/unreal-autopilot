@@ -13,6 +13,8 @@ args = [x for x in sys.argv[1:] if x != "--replace"]
 TAG = "UnrealAutopilot"
 CLOUD = None
 AUDIO = []
+ASPECT = (16, 9)      # (9, 16) for phone video
+SUBSEQUENCES = []     # (sequence path, first frame, end frame), e.g. baked physics
 
 
 def ground(x, y):
@@ -36,7 +38,7 @@ def on_ground(p, up, pitch, yaw):
 
 exec(compile(open(args[0], encoding="utf-8").read(), args[0], "exec"))   # SEQUENCE, MAP, FPS, SHOTS, AUDIO, CLOUD
 assert all(a[2] == b[1] for a, b in zip(SHOTS, SHOTS[1:])), "gap or overlap between shots"
-for path in [x[1] for x in AUDIO] + ([CLOUD[0]] if CLOUD else []):   # before anything is deleted
+for path in [x[1] for x in AUDIO] + [x[0] for x in SUBSEQUENCES] + ([CLOUD[0]] if CLOUD else []):   # before anything is deleted
     assert u.EditorAssetLibrary.does_asset_exist(path), "missing asset " + path
 
 
@@ -79,11 +81,13 @@ def build():
     out = {}
     les = u.LevelSequenceEditorBlueprintLibrary
     sub = u.get_editor_subsystem(u.LevelSequenceEditorSubsystem)
-    les.open_level_sequence(ls)
+    # Clear it with the Sequencer window closed: removing bindings while it draws them crashed the editor.
+    les.close_level_sequence()
     for b in ls.get_bindings():
         b.remove()
     for tr in ls.get_tracks():
         ls.remove_track(tr)
+    les.open_level_sequence(ls)
     ls.set_display_rate(u.FrameRate(FPS, 1))
     ls.set_playback_start(0)
     ls.set_playback_end(SHOTS[-1][2])
@@ -95,7 +99,8 @@ def build():
         ids.append((b, a, e))
         cc = cam.get_cine_camera_component()
         fb = cc.get_editor_property("filmback")
-        fb.sensor_width, fb.sensor_height = 36.0, 20.25
+        w, h = ASPECT   # the long side stays 36 mm, so a lens looks the same along it in any shape
+        fb.sensor_width, fb.sensor_height = (36.0, 36.0 * h / w) if w >= h else (36.0 * w / h, 36.0)
         cc.set_editor_property("filmback", fb)
         n = e - a
         done = []
@@ -161,6 +166,10 @@ def build():
         tr.set_display_name(label)
         s = tr.add_section()
         s.set_sound(u.load_asset(asset))
+        s.set_range(a, e)
+    for path, a, e in SUBSEQUENCES:
+        s = ls.add_track(u.MovieSceneSubTrack).add_section()
+        s.set_sequence(u.load_asset(path))
         s.set_range(a, e)
     les.refresh_current_level_sequence()
     les.set_lock_camera_cut_to_viewport(True)

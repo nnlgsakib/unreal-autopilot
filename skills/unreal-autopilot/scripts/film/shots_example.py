@@ -3,6 +3,7 @@
 SEQUENCE = "/Game/Cinematics/LS_Reel"
 MAP = "/Game/Maps/MyLevel"
 FPS = 60
+ASPECT = (16, 9)   # (9, 16) for Instagram Reels, TikTok and YouTube Shorts
 
 _meadow = (34000, 347000)
 SHOTS = [
@@ -25,3 +26,5 @@ AUDIO = [
 ]
 # A cloud bank that slides away in the first shot: material from make_cloud.py, metres ahead, then metres (right, up) at start and end.
 CLOUD = None  # ("/Game/Cinematics/M_OpeningCloud", 600, (80, 0), (580, 50))
+# Other sequences to play inside this one, e.g. physics baked into keys: (path, first frame, end frame).
+SUBSEQUENCES = []  # [("/Game/Props/LS_BoatFloat", 0, 810)]

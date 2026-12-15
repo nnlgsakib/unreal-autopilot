@@ -15,6 +15,7 @@ if not hasattr(u, "MoviePipelinePrimaryConfig"):
 ground = lambda x, y: 0.0   # poses do not matter here
 ahead = lambda p, yaw, d: p
 on_ground = lambda p, up, pitch, yaw: (*p, up, pitch, yaw)
+ASPECT = (16, 9)
 exec(compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec"))   # SEQUENCE, MAP, FPS
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "film_quality.py"), encoding="utf-8").read())   # CINE
 START = int(sys.argv[2]) if len(sys.argv) > 2 else 0
@@ -25,7 +26,13 @@ OUT = u.Paths.convert_relative_path_to_full(u.Paths.project_saved_dir()) + "Movi
 result = []
 tools = u.AssetToolsHelpers.get_asset_tools()
 presets = {}
-for name, w, h, samples in (("MRQ_Draft", 1920, 1080, 4), ("MRQ_4K", 3840, 2160, 8)):
+def size(short):   # short side in pixels, the long side from ASPECT, both even
+    lo, hi = sorted(ASPECT)
+    long = round(short * hi / lo / 2) * 2
+    return (long, short) if ASPECT[0] >= ASPECT[1] else (short, long)
+
+
+for name, (w, h), samples in (("MRQ_Draft", size(1080), 4), ("MRQ_4K", size(2160), 8)):
     path = P + "/" + name
     c = u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else tools.create_asset(name, P, u.MoviePipelinePrimaryConfig, None)
     get = c.find_or_add_setting_by_class

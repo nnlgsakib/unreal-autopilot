@@ -20,6 +20,14 @@ The user presses Render, unless they clearly ask you to. A 4K render uses the wh
 4. Optional opening cloud: `ue.py py film/make_cloud.py /Game/Cinematics/M_OpeningCloud -46 78` (camera pitch and yaw), then set `CLOUD` in the shot list and build again.
 5. Look at the start, middle and end of every shot: `ue.py frame N`, then `ue.py shot`.
 
+Phone video (Reels, TikTok, Shorts): `ASPECT = (9, 16)` in the shot list. `build_reel.py` sets the camera filmback and `make_render_presets.py` the sizes (1080 x 1920, 2160 x 3840). The sensor is then only 20 mm wide, so a lens looks much longer than in 16:9: use 14 to 20 mm where the shot must show the surroundings. Tested on a sea cave: 24 mm and up showed only the boat.
+
+Baked physics (a floating boat recorded into keys) plays inside the film with `SUBSEQUENCES = [(path, first, end)]`.
+
+Find camera spots with line traces from the subject to the camera before writing poses: a rock between them is easy to miss in numbers, and a pose too close to the subject fills the tall frame with it.
+
+Rebuilding while the Sequencer window shows the sequence crashed the editor once (access violation in MovieSceneTools while it redrew deleted bindings). `build_reel.py` now closes the sequence before it clears it.
+
 `create_camera` leaves keys for lens, focus and aperture at the playhead, which make the lens drift during the shot. `build_reel.py` removes them. Do the same if you write your own.
 
 Sound: one audio track per sound. Ask the user about music. You cannot hear it, so say that the levels are not checked.
