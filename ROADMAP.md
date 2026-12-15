@@ -19,7 +19,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [ ] Chaos Cloth on a costume part, live. No test yet
 - [ ] Groom hair and fur bound to a character, live. No test yet
 - [ ] MetaHuman created and animated, live. No test yet
-- [ ] Switchable outfits with Mutable, live. No test yet
+- [ ] Switchable outfits with Mutable, live (needs a Customizable Object made in the editor: Python cannot build its graph). No test yet
 - [ ] Motion Matching locomotion, live. No test yet
 - [ ] Stylized looks checked in a moving render (flicker, speed). No test yet
 - [ ] Works on macOS. No test yet
@@ -31,7 +31,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [x] Gameplay basics: Enhanced Input, Game Mode, Player Controller, movement, cameras, save games. player BP_PlayerCharacter_C; W held 2 s moved it 691 cm; mouse turned it 136 deg; save game ok (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Menus and HUD (UMG). HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Enemies and NPCs: AI controller that chases the player along the navigation mesh. placed 1513 cm from the player; in Play 252 cm, 4 s later 168 cm (nav volume added by the test) (live, Unreal 5.8.4, Windows, 2026-12-15)
-- [ ] Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools). No test yet
+- [ ] Behavior Tree and StateTree editing (5.8: the editor rebuilds trees from its graph; StateTree tasks and compile are editor-only). No test yet
 - [x] Abilities (Gameplay Ability System): effect, ability, granted to a character. player got the ability at BeginPlay; activated True; Health 100.0 then 90.0 (effect: -10) (live, Unreal 5.8.4, Windows, 2026-12-16)
 - [x] Game sound: MetaSounds, 3D sound, music. after 4 s in Play: looping MetaSound playing True, one-shot (0.3 s) stopped True, 3D falloff on the loop True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Destruction: meshes fractured into pieces that break in Play. cube fractured into 12 parts (12 asked); in Play whole at first True, broken after Crumble True (live, Unreal 5.8.4, Windows, 2026-12-16)

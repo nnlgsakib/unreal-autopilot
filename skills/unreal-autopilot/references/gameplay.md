@@ -151,6 +151,17 @@ python ue.py py game/open_world.py '{"level": "/Game/Maps/L_World", "layers": ["
 
   Change state on the server only. Not tested by the plugin yet.
 
+## Not possible from Python (5.8, checked)
+
+- **Behavior Trees.** The run-time tree (`root_node`, `children`) can be read and written. The editor, though, rebuilds it from its own graph when the tree is opened and saved, so a tree built in Python is wiped. `BehaviorTreeTools` and `StateTreeTools` only inspect. Build trees in the editor, then start them from the AI controller with `AI|RunBehaviorTree`, or use the controller graph from `game/enemy.py`.
+- **StateTree.** States, tasks and transitions are readable on `StateTreeEditorData`. Making task nodes and compiling are editor-only.
+- **Mutable (switchable outfits).** Python can do these:
+  - create an empty Customizable Object: `CustomizableObjectEditorFunctionLibrary.new_customizable_object`
+  - compile it: `compile`
+  - switch options on an instance: `set_int_parameter_selected_option`, `set_bool_parameter_selected_option` and similar
+
+  It cannot add graph nodes (meshes, switches). Build the object in the editor, then let the agent switch and test options.
+
 ## Automated tests
 
 ```
