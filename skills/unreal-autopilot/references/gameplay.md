@@ -182,6 +182,14 @@ python ue.py py game/open_world.py '{"level": "/Game/Maps/L_World", "layers": ["
 
   It cannot add graph nodes (meshes, switches). Build the object in the editor, then let the agent switch and test options.
 
+- **Chaos Cloth.** There is a Python route for each step:
+  - The plugins `ChaosClothAssetEditor` and `ChaosClothAssetToolset` give Dataflow templates for a cloth asset: "Static Mesh Cloth" and "Skeletal Mesh Cloth" (`DataflowAgentToolset.CreateDataflowCompatibleAssetFromTemplate`, class `/Script/ChaosClothAssetEngine.ChaosClothAsset`).
+  - `ChaosClothAssetToolset.CreateClothingAsset` and `AssignClothingToSection` put it on a skeletal mesh section.
+
+  The missing step is the Max Distance weight map, which says which parts are pinned and which hang free. It is painted by hand in the cloth editor. `ProceduralSelection` cannot select by position. Without it the whole cloth is pinned, or none of it is.
+- **Hair (groom).** Groom Dataflow templates only process hair that already exists. Hair cannot be made from nothing. Import an Alembic groom, or use MetaHuman hair.
+- **Motion Matching.** The plugin `PoseSearch` gives `PoseSearchDatabase` and its schema in Python. The Motion Matching node, though, goes in an Animation Blueprint's AnimGraph, and anim graph nodes cannot be placed from Python or the 5.8 tools. Add that one node in the editor.
+
 ## Automated tests
 
 ```
