@@ -485,14 +485,17 @@ def main(argv=None):
         show(engine_info(engine_root(p)))
     elif a.cmd == "build":
         p = proj()
-        if any(project_from(*e) == p for e in editor_commands()):
+        open_ = [project_from(*e) for e in editor_commands()]
+        if p in open_:
             raise Fail("The editor has this project open. Use Live Coding: ue.py call LiveCodingToolset.LiveCodingToolset CompileLiveCoding, "
                        "or ask the user to close the editor for a full build.")
+        if open_:   # Live Coding in any open editor holds a lock that stops every build ("Unable to build while Live Coding is active")
+            raise Fail("Another Unreal editor is open, and its Live Coding blocks all builds. Ask the user to save and close it first.")
         c = build_command(p, engine_root(p), a.config)
         netfx = pathlib.Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Windows Kits/NETFXSDK"
         if os.name == "nt" and not netfx.is_dir():
             print("WARNING: no .NET Framework SDK. Builds stop with 'Could not find NetFxSDK install dir'. "
-                  "Fix: Visual Studio Installer, Modify, Individual components, .NET Framework 4.8.1 SDK.", flush=True)
+                  "Fix: Visual Studio Installer, Modify, .NET desktop development, .NET Framework 4.8.1 development tools.", flush=True)
         print(" ".join('"%s"' % x if " " in x else x for x in c), flush=True)
         r = subprocess.run(c)
         if r.returncode:

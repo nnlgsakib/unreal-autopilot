@@ -3,7 +3,8 @@
 ## Before the first line
 
 - `python ue.py engine`: engine folder and version. Engine headers are in `<engine>/Source` and `<engine>/Plugins/**/Source`. Read the real header of every class you use; do not write Unreal API from memory.
-- Windows needs Visual Studio 2022 with **Game development with C++**, a Windows 10/11 SDK and the **.NET Framework 4.8 SDK**. Without the last one every build stops with `Could not find NetFxSDK install dir` and `Result: Failed (RulesError)`. The fix is in the Visual Studio Installer: Modify, Individual components, ".NET Framework 4.8.1 SDK". Ask the user to install it.
+- Windows needs Visual Studio 2022 with **Game development with C++**, a Windows 10/11 SDK and the **.NET Framework 4.8 SDK**. Without the last one every build stops with `Could not find NetFxSDK install dir` and `Result: Failed (RulesError)`. The fix is in the Visual Studio Installer: tick the ".NET desktop development" workload and, in its list, ".NET Framework 4.8.1 development tools". Ask the user to install it.
+- A full build fails with `Unable to build while Live Coding is active` whenever **any** Unreal editor of the same engine is open, even with another project. `ue.py build` stops early in that case. Use Live Coding inside that editor, or ask the user to save and close it.
 - Blueprint-only project (no `Source` folder): adding C++ changes the `.uproject`. Ask the user first. Then either make a code plugin (`PluginToolset.CreatePlugin` with a code template from `GetPluginTemplateDescriptions`), or add a game module by hand: copy the layout from `scripts/project/new_project.py --cpp` (a `Source/<Name>/` folder with `<Name>.Build.cs`, a module `.cpp`, plus `Source/<Name>.Target.cs`, `Source/<Name>Editor.Target.cs`, and a `Modules` entry in the `.uproject`).
 
 ## Write a class

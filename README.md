@@ -77,7 +77,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | `bridge.py` | Ran live: filled the render queue, opened Sequencer |
 | Continuing a stopped render (`make_render_presets.py FRAME`) | Same steps ran live in the original project; continued a 4K render from frame 1740 |
 | `ue.py engine`, `new_project.py` | Run on a real Unreal 5.8.4 install; the made project matches the engine template |
-| `ue.py build` | Reached Unreal's build tool, which stopped because that computer had no .NET Framework SDK. A full compile is **not yet confirmed** |
+| `ue.py build`, `cpp.md` example class | Built a new C++ project and the guide's `ASpinningActor` on Unreal 5.8.4 with Visual Studio 2022: succeeded. Live Coding in the editor is not yet tested |
 | `ue.py ui`, Blueprint, C++ and Niagara guides, `niagara_inspect.py` | Written from the engine's tool source and used by hand in the original project, but the `ui` command and `niagara_inspect.py` are **not yet run in a live editor** |
 | The general versions of the sandbox and film scripts | **Not yet run in a live editor.** Checked with stand-ins and against the real tool inputs |
 
