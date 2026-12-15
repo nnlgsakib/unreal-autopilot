@@ -1,6 +1,6 @@
 ---
 name: unreal-autopilot
-description: Drives a live Unreal Engine 5.8+ editor from empty level to finished film through MCP, a Python bridge and ready-made scripts. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, or the editor crashed or ran out of memory. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
+description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, C++ classes and Live Coding, editor panels and dialogs, any asset type, landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
 license: MIT
 ---
 
@@ -17,14 +17,16 @@ You operate a running Unreal Editor, and you check your own work by looking at p
 4. Read the project's own notes (`AGENTS.md`, `CLAUDE.md`), then look at the level before you change it.
 5. The editor may hold its own guides: `AgentSkillToolset.ListSkills`, then `GetSkills` for what fits (PCG, Niagara, lighting, materials).
 
-## Four ways to act. Take the first that fits
+## Ways to act. Take the first that fits
 
 | Way | Good for | How |
 |---|---|---|
 | MCP tool | One action or question | `call_tool`, or `ue.py call TOOLSET TOOL JSON` |
 | Sandbox script | Many tool calls in one go | `ProgrammaticToolset.execute_tool_script`, or `ue.py script FILE JSON` |
 | Bridge | Full `unreal` Python: materials, Sequencer, render settings, screenshots, console | `ue.py bridge` once, then `ue.py py FILE`, `console`, `frame`, `shot` |
-| Editor window | Only what nothing else can do, like the landscape import panel | `SlateInspectorToolset` |
+| Editor window | What only a panel or dialog can do; finding the code behind a button | `ue.py ui find`, `click`, `type`, `key`, `shot` (`references/editor-ui.md`) |
+| C++ | New classes, engine-level behaviour, speed | Write files, then Live Coding or `ue.py build` (`references/cpp.md`) |
+| Your own script | Anything repeated or with many steps | Write it, keep it in the project, run it again later (`control.md`, "Write a new script") |
 
 If the MCP tools are missing from your session but `ue.py status` says MCP answers, do not wait for a restart: `ue.py` talks to Unreal by itself.
 Tool map and input traps: `references/control.md`.
@@ -61,6 +63,15 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 | Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
 | Camera shots, reel, sound, render | `references/film.md` | `film/` |
 | Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
+| Clicking and typing in the editor window | `references/editor-ui.md` | `ue.py ui` |
+| Blueprints, widgets, Niagara, data tables, other assets with logic | `references/blueprints.md` | |
+| C++ classes, modules, compiling | `references/cpp.md` | `ue.py build`, `ue.py engine` |
+| New project, level or asset from nothing | `references/create.md` | `project/new_project.py` |
+| Finding the real cause in logs, crash reports, engine source, memory | `references/stack.md` | `ue.py engine`, `ue.py log` |
+
+## Order for a game feature
+
+Read the project (`.uproject` modules, `Source`, existing Blueprints with `read_graph_dsl`), decide C++ or Blueprint (C++ for systems and speed, Blueprint for content and quick logic), build the smallest version, compile with no warnings, test in Play mode and read the log, then grow it.
 
 ## Order for a whole scene
 

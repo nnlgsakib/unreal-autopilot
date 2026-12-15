@@ -8,6 +8,8 @@ Through MCP (needs only the editor's MCP server):
   call TOOLSET TOOL [JSON]       call one tool; pictures are saved next to --out
   script FILE [JSON]             run a sandbox script (many tool calls in one go); JSON replaces its CONFIG values
   bridge                         start the bridge inside the editor
+  ui windows|find|click|type|key|select|hover|drag|shot|wait ...
+                                 the editor window itself, like a person with mouse and keyboard (see `ui -h`)
 
 Through the bridge (full Unreal Python, results come back as JSON):
   py FILE [ARGS...]              run a Python file inside the editor
@@ -20,6 +22,8 @@ Through the bridge (full Unreal Python, results come back as JSON):
 Without the editor's help:
   log [REGEX] [-n 20]            newest project log, filtered
   front                          bring the editor window to the front (Windows)
+  engine                         engine folder, version, and where its source and tool code are
+  build [--config Development]   compile the project's C++ with the editor closed (with it open: Live Coding)
 
 The project is found from --project, UNREAL_PROJECT, the current folder, or the running editor.
 """
@@ -178,6 +182,125 @@ def front():
     raise Fail("Windows refused. Click the Unreal window instead.")
 
 
+# ---- engine
+
+def engines():
+    """Registered engines as {EngineAssociation: Engine folder}. Windows: registry and Epic launcher list."""
+    found = {}
+    if os.name == "nt":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Epic Games\Unreal Engine\Builds") as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    name, value, _ = winreg.EnumValue(k, i)
+                    found[name] = pathlib.Path(value) / "Engine"
+        except OSError:
+            pass
+        dat = pathlib.Path(os.environ.get("PROGRAMDATA", "C:/ProgramData")) / "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+        if dat.exists():
+            for x in json.loads(dat.read_text("utf-8")).get("InstallationList", []):
+                if x.get("AppName", "").startswith("UE_"):
+                    found[x["AppName"][3:]] = pathlib.Path(x["InstallLocation"]) / "Engine"
+    return {k: v for k, v in found.items() if (v / "Build/Build.version").exists()}
+
+
+def engine_root(project=None):
+    """The Engine folder: UNREAL_ENGINE, else the running editor, else the project's EngineAssociation."""
+    if os.environ.get("UNREAL_ENGINE"):
+        e = pathlib.Path(os.environ["UNREAL_ENGINE"])
+        return e / "Engine" if (e / "Engine/Build/Build.version").exists() else e
+    for folder, _ in editor_commands():
+        for p in pathlib.Path(folder).parents:
+            if (p / "Build/Build.version").exists():
+                return p
+    if project:
+        want = json.loads(next(project.glob("*.uproject")).read_text("utf-8-sig")).get("EngineAssociation", "")
+        e = engines().get(want)
+        if e:
+            return e
+        raise Fail("Engine %r of this project is not registered here. Set UNREAL_ENGINE to its folder." % want)
+    if len(engines()) == 1:
+        return next(iter(engines().values()))
+    raise Fail("No editor running and no project given. Set UNREAL_ENGINE to the engine folder.")
+
+
+def engine_info(e):
+    v = json.loads((e / "Build/Build.version").read_text("utf-8"))
+    return {"engine": str(e), "version": "%(MajorVersion)d.%(MinorVersion)d.%(PatchVersion)d" % v,
+            "engine_source": str(e / "Source") if (e / "Source/Runtime").is_dir() else "not installed",
+            "plugins": str(e / "Plugins"), "mcp_tool_code": str(e / "Plugins/Experimental/Toolsets"),
+            "templates": str(e.parent / "Templates"),
+            "symbols": "installed" if any((e / "Binaries/Win64").glob("UnrealEditor-Core.pdb")) else "not installed (call stacks show UnknownFunction)"}
+
+
+def build_command(project, engine, config="Development"):
+    targets = sorted((project / "Source").glob("*Editor.Target.cs"))
+    if not targets:
+        raise Fail("No Source/*Editor.Target.cs: this is a Blueprint-only project. See references/cpp.md to add C++.")
+    target = targets[0].name[:-len(".Target.cs")]
+    uproject = next(project.glob("*.uproject"))
+    if os.name == "nt":
+        return [str(engine / "Build/BatchFiles/Build.bat"), target, "Win64", config, "-Project=%s" % uproject, "-WaitMutex", "-FromMsBuild"]
+    plat = "Mac" if sys.platform == "darwin" else "Linux"
+    return [str(engine / "Build/BatchFiles" / plat / "Build.sh"), target, plat, config, "-Project=%s" % uproject, "-WaitMutex"]
+
+
+# ---- the editor window (Slate)
+
+def find_widgets(snapshot, text, limit=40):
+    """Lines of a Slate snapshot that contain text, each with its parent line, so the ref can be picked."""
+    lines, out = snapshot.splitlines(), []
+    for i, line in enumerate(lines):
+        if text.lower() in line.lower():
+            depth = len(line) - len(line.lstrip())
+            parent = next((lines[j].strip() for j in range(i - 1, -1, -1) if len(lines[j]) - len(lines[j].lstrip()) < depth), "")
+            out.append("%s   <in> %s" % (line.strip(), parent[:120]))
+    return out[:limit] + (["... %d more, narrow it with a root ref" % (len(out) - limit)] if len(out) > limit else [])
+
+
+UI_HELP = {"windows": "", "find": "TEXT [ROOT_REF] [--source] [--depth 60]", "click": "REF [--double] [--button right]",
+           "type": "REF TEXT [--submit]", "key": "KEY, like Enter or Ctrl+S", "select": "COMBOBOX_REF OPTION_TEXT", "hover": "REF",
+           "drag": "FROM_REF TO_REF", "shot": "[REF] [--out file.png]", "wait": "TEXT [--gone] (polls up to --timeout seconds)"}
+UI_NEEDS = {"find": 1, "click": 1, "type": 2, "key": 1, "select": 2, "hover": 1, "drag": 2, "wait": 1}
+
+
+def ui(mcp, a):
+    S = lambda tool, args: mcp.value(SLATE, tool, args)
+    x = a.args
+    if a.action == "windows":
+        return S("Windows", {"action": "list"})
+    if a.action == "find":   # find TEXT [ROOT_REF]; --source adds the C++ file and line that made each widget
+        snap = S("Snapshot", {"ref": x[1] if len(x) > 1 else "", "maxDepth": a.depth, "bIncludeSourceLocations": a.source})
+        return find_widgets(snap if isinstance(snap, str) else json.dumps(snap, indent=1), x[0]) or "nothing with %r" % x[0]
+    if a.action == "click":
+        return S("Click", {"ref": x[0], "button": a.button, "doubleClick": a.double})
+    if a.action == "type":
+        return S("Type", {"ref": x[0], "text": x[1], "submit": a.submit})
+    if a.action == "key":
+        return S("PressKey", {"key": x[0]})
+    if a.action == "select":
+        return S("SelectOption", {"ref": x[0], "value": x[1]})
+    if a.action == "hover":
+        return S("Hover", {"ref": x[0]})
+    if a.action == "drag":
+        return S("Drag", {"startRef": x[0], "endRef": x[1]})
+    if a.action == "shot":   # shot [REF]: the active window, or one widget
+        _, pics = mcp.call(SLATE, "Screenshot", {"ref": x[0] if x else ""})
+        if not pics:
+            raise Fail("No picture came back")
+        pathlib.Path(a.out).write_bytes(base64.b64decode(pics[0]["data"]))
+        return "saved %s" % pathlib.Path(a.out).resolve()
+    if a.action == "wait":   # wait TEXT: until it shows up (or with --gone, until it is gone)
+        end = time.time() + a.timeout
+        while time.time() < end:
+            snap = S("Snapshot", {"ref": "", "maxDepth": a.depth})
+            seen = x[0].lower() in (snap if isinstance(snap, str) else json.dumps(snap)).lower()
+            if seen != a.gone:
+                return "gone" if a.gone else "there"
+            time.sleep(1)
+        raise Fail("Still %s after %d s" % ("there" if a.gone else "missing", a.timeout))
+
+
 # ---- bridge
 
 def bridge_alive(project):
@@ -260,8 +383,13 @@ def main(argv=None):
         for a in args:
             p.add_argument(a[0], **(a[1] if len(a) > 1 else {}))
     opt = {"nargs": "?"}
-    for n in ("status", "toolsets", "bridge", "bridge-stop", "front"):
+    for n in ("status", "toolsets", "bridge", "bridge-stop", "front", "engine"):
         cmd(n)
+    cmd("build", ("--config", {"default": "Development"}))
+    cmd("ui", ("action", {"choices": ["windows", "find", "click", "type", "key", "select", "hover", "drag", "shot", "wait"]}),
+        ("args", {"nargs": "*"}), ("--depth", {"type": int, "default": 60}), ("--source", {"action": "store_true"}),
+        ("--button", {"default": "left"}), ("--double", {"action": "store_true"}), ("--submit", {"action": "store_true"}),
+        ("--gone", {"action": "store_true"}), ("--out", {"default": "window.png"}))
     cmd("describe", ("toolset",))
     cmd("call", ("toolset",), ("tool",), ("json", opt), ("--out", {"default": "capture.png"}))
     cmd("script", ("file",), ("json", opt))
@@ -349,6 +477,30 @@ def main(argv=None):
         print("\n".join(x[:400] for x in lines))
     elif a.cmd == "front":
         front()
+    elif a.cmd == "engine":
+        try:
+            p = proj()
+        except Fail:
+            p = None
+        show(engine_info(engine_root(p)))
+    elif a.cmd == "build":
+        p = proj()
+        if any(project_from(*e) == p for e in editor_commands()):
+            raise Fail("The editor has this project open. Use Live Coding: ue.py call LiveCodingToolset.LiveCodingToolset CompileLiveCoding, "
+                       "or ask the user to close the editor for a full build.")
+        c = build_command(p, engine_root(p), a.config)
+        netfx = pathlib.Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)")) / "Windows Kits/NETFXSDK"
+        if os.name == "nt" and not netfx.is_dir():
+            print("WARNING: no .NET Framework SDK. Builds stop with 'Could not find NetFxSDK install dir'. "
+                  "Fix: Visual Studio Installer, Modify, Individual components, .NET Framework 4.8.1 SDK.", flush=True)
+        print(" ".join('"%s"' % x if " " in x else x for x in c), flush=True)
+        r = subprocess.run(c)
+        if r.returncode:
+            raise Fail("Build failed (exit %d). The first 'error' line above is the one to fix." % r.returncode)
+    elif a.cmd == "ui":
+        if len(a.args) < UI_NEEDS.get(a.action, 0):
+            raise Fail("ui %s needs %d value(s): %s" % (a.action, UI_NEEDS[a.action], UI_HELP[a.action]))
+        show(ui(Mcp(timeout=a.timeout), a))
 
 
 if __name__ == "__main__":

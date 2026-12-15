@@ -188,12 +188,58 @@ def test_small_things(tmp):
     assert not ue.rendering(tmp) and ue.find_project(str(tmp)) == tmp
 
 
+def test_new_things(tmp):
+    snap = 'window "Main"\n panel "Import"\n  button "Import" [ref=b7]\n  textbox "Heightmap File" [ref=tb2]\n panel "Other"\n  text "Imported 3"'
+    hits = ue.find_widgets(snap, "import")
+    assert hits[1].startswith('button "Import" [ref=b7]') and hits[1].endswith('panel "Import"') and len(hits) == 3, hits
+    assert len(ue.find_widgets("\n".join("a%d" % i for i in range(99)), "a", 5)) == 6
+    # a fake engine with the two blank templates, then a C++ project made from it
+    eng = tmp / "UE/Engine"
+    (eng / "Build").mkdir(parents=True)
+    (eng / "Build/Build.version").write_text('{"MajorVersion": 5, "MinorVersion": 8, "PatchVersion": 4}')
+    t = tmp / "UE/Templates/TP_Blank"
+    (t / "Source/TP_Blank").mkdir(parents=True)
+    (t / "Config").mkdir()
+    (t / "Media").mkdir()
+    (t / "TP_Blank.uproject").write_text('{"EngineAssociation": "", "Modules": [{"Name": "TP_Blank"}], "Plugins": []}')
+    (t / "Source/TP_BlankEditor.Target.cs").write_text('ExtraModuleNames.Add("TP_Blank");')
+    (t / "Source/TP_Blank/TP_Blank.h").write_text("TP_BLANK_API tp_blank")
+    (t / "Config/DefaultEngine.ini").write_text("[/Script/Engine.RendererSettings]\nr.ReflectionMethod=0\nr.Other=1\n")
+    (t / "Config/TemplateDefs.ini").write_text("x")
+    (t / "Media/a.png").write_text("x")
+    sys.path.insert(0, str(ROOT / "project"))
+    import new_project
+    os.environ["UNREAL_ENGINE"] = str(tmp / "UE")
+    try:
+        assert ue.engine_root() == eng and ue.engine_info(eng)["version"] == "5.8.4"
+        d = new_project.main(["Demo", str(tmp / "out"), "--cpp"])
+    finally:
+        del os.environ["UNREAL_ENGINE"]
+    files = sorted(x.relative_to(d).as_posix() for x in d.rglob("*") if x.is_file())
+    assert files == ["Config/DefaultEditorPerProjectUserSettings.ini", "Config/DefaultEngine.ini", "Config/DefaultGame.ini", "Demo.uproject",
+                     "Source/Demo/Demo.h", "Source/DemoEditor.Target.cs"], files
+    up = json.loads((d / "Demo.uproject").read_text())
+    assert up["Modules"][0]["Name"] == "Demo" and up["EngineAssociation"] == "5.8"
+    assert {"ModelContextProtocol", "AllToolsets", "LiveCodingToolset"} <= {x["Name"] for x in up["Plugins"]}
+    assert (d / "Source/Demo/Demo.h").read_text() == "DEMO_API demo"
+    ini = (d / "Config/DefaultEngine.ini").read_text()
+    assert ini.count("r.ReflectionMethod") == 1 and "r.ReflectionMethod=1" in ini and "r.Other=1" in ini
+    for bad in ("Demo", "9lives", "a" * 21):
+        try:
+            new_project.main([bad, str(tmp / "out")])
+            raise AssertionError("made " + bad)
+        except ue.Fail:
+            pass
+    c = ue.build_command(d, eng)
+    assert c[1:4] == ["DemoEditor", "Win64" if os.name == "nt" else c[2], "Development"] and c[4].endswith("Demo.uproject"), c
+
+
 if __name__ == "__main__":
     for path in ROOT.rglob("*.py"):
         compile(path.read_text("utf-8"), str(path), "exec")
     test_recipes()
     test_mcp()
-    for t in (test_bridge, test_small_things):
+    for t in (test_bridge, test_small_things, test_new_things):
         with tempfile.TemporaryDirectory() as d:
             t(pathlib.Path(d).resolve())
     print("all checks passed")

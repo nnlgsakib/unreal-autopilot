@@ -24,8 +24,10 @@ The server shows three tools: `list_toolsets`, `describe_toolset`, `call_tool`. 
 | `FabToolset.FabToolset` | Search and install Fab assets |
 | `SlateInspectorToolset.SlateInspectorToolset` | The editor window itself |
 | `ToolsetRegistry.AgentSkillToolset` | Guides stored in the project or engine |
+| `editor_toolset.toolsets.blueprint.BlueprintTools` | Blueprints, logic as text (`blueprints.md`) |
+| `LiveCodingToolset.LiveCodingToolset` | `CompileLiveCoding` for C++ (`cpp.md`); separate plugin |
 
-More exist: Blueprint, UMG, StateTree, GAS, Control Rig, physics, tests. `list_toolsets` has them all.
+More exist: UMG, StateTree, GAS, Control Rig, physics, plugins, project settings, tests. `list_toolsets` has them all; `blueprints.md` lists them by asset.
 
 ## Object references and values
 
@@ -76,14 +78,23 @@ Give output files a full path, because Unreal has another working folder. A scri
 - Judge lighting and noise with `ue.py quality on`, and switch it off afterwards.
 - Screen recordings can contain the user's other windows. Crop to Unreal and do not share them.
 
-## The window (Slate)
+## The window
 
-1. `Snapshot` with `{"ref": "", "maxDepth": 60}` gives every widget with a reference. It is long; use a smaller `ref` once you know the panel.
-2. Then `Click`, `Type` with `submit: true`, `PressKey`, `SelectOption`, `Screenshot`.
-3. In Landscape mode a `Click` only focuses tabs and buttons. Follow it with `PressKey` `SpaceBar`.
-4. References die on restart and when a panel is rebuilt.
-5. Do not write to editor-mode settings objects under `/Engine/Transient` while their panel is open. That crashed the editor. Type into the panel instead.
-6. A long action, such as a landscape import, can make the MCP call time out while it keeps working. Watch the log and do not press again.
+Clicking, typing and reading the editor window: `editor-ui.md` and `ue.py ui`.
+
+## Write a new script
+
+When no tool or recipe does the job, write one. Small and reusable beats a long chain of single calls.
+
+1. Pick the kind: a **sandbox script** when MCP tools can do every step (no file access, no `unreal` module); a **bridge script** for anything in Unreal Python; a **plain Python script** outside Unreal for files, pictures and maths (masks, heightmaps, checks of rendered frames).
+2. Put it in the project's own tools folder (for example `<project>/tools/`, or next to the notes the project keeps), not in this plugin. Name it after what it does.
+3. Settings at the top in one `CONFIG` dictionary (sandbox) or `sys.argv` (bridge). No values buried in the code.
+4. Safe to run twice: tag or name what it creates, and delete its own old results first. Never touch things it did not make.
+5. Check its own result and return it: counts, paths, values read back. `result = {...}` in a bridge script, `return {...}` from `run()` in a sandbox script. Fail loudly with a clear message.
+6. Run it on a small case first (one actor, one tile, ten frames). Look at a picture.
+7. If it is worth keeping, add one line about it to the project's notes: what it does and the command to run it.
+
+Before writing against an API, read it: `describe_toolset`, `help(unreal.X)` through the bridge, or the engine source (`stack.md`).
 
 ## Fab
 

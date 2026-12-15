@@ -1,6 +1,6 @@
 # Unreal Autopilot
 
-A Claude Code plugin that lets Claude work in your running Unreal Editor: build a landscape, make materials, grow a forest, light a sunset, set up camera shots and prepare a 4K render. Claude takes pictures of the viewport and checks its own work.
+A Claude Code plugin that lets Claude work in your running Unreal Editor like a developer: make a new project, write Blueprint logic and C++, click and type in editor panels, build a landscape, grow a forest, light a sunset, set up camera shots and prepare a 4K render. Claude takes pictures of the viewport and checks its own work, and when something breaks it reads logs, crash reports and the engine source to find the cause.
 
 It comes from building one real project with Claude: an 8 x 8 km alpine lake at sunset and an 11-shot, 4K, 60 FPS film.
 
@@ -11,9 +11,10 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | Part | What it does |
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
-| **Skill** | How to work safely in the editor, plus guides for control, world, nature, film and troubleshooting |
-| **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log. Works even when the MCP connection of your chat is down |
+| **Skill** | How to work safely in the editor, plus guides for: control, editor window, Blueprints, C++, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
+| **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
 | **Recipes** | Gaea maps to Unreal, nature masks, PCG scatter, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
 
 The plugin does not contain the MCP server itself. That is part of Unreal Engine.
@@ -22,6 +23,7 @@ The plugin does not contain the MCP server itself. That is part of Unreal Engine
 
 - Unreal Engine **5.8** or newer
 - Claude Code
+- For C++: Visual Studio 2022 with "Game development with C++" and the .NET Framework 4.8 SDK
 - Python 3.9 or newer. `numpy` and `Pillow` for the map and picture tools, `ffmpeg` for flicker checks
 - Windows for `ue.py front` and screen recording. The rest has no Windows-only parts, but was only used on Windows
 
@@ -50,6 +52,9 @@ Just ask:
 - "The sand looks like plastic, fix it"
 - "Make a 30 second 4K reel of this level, start with a cloud moving away"
 - "Why does Unreal crash when I render?"
+- "Make a new C++ project with a door that opens when the player walks up"
+- "Read the logic of BP_Enemy and make it patrol between two points"
+- "Open Project Settings and turn on ray traced shadows"
 
 Or call it directly: `/unreal-autopilot:unreal-autopilot`
 
@@ -67,8 +72,13 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | Recipes in their original form | Used for the real project on Unreal 5.8.4, Windows 11 |
 | `prepare_maps.py`, `make_biome_masks.py` | Output identical to the original scripts |
 | `edge_check.py` | Same results as the original on 11 shots |
-| `ue.py status`, `describe`, `log` | Run against a live editor |
-| `bridge.py`, and the general versions of the sandbox and film scripts | **Not yet run in a live editor.** Checked with stand-ins and against the real tool inputs |
+| `ue.py status`, `describe`, `log`, `bridge`, `py`, `bridge-stop`, `front` | Run against a live editor |
+| `bridge.py` | Ran live: filled the render queue, opened Sequencer |
+| Continuing a stopped render (`make_render_presets.py FRAME`) | Same steps ran live in the original project; continued a 4K render from frame 1740 |
+| `ue.py engine`, `new_project.py` | Run on a real Unreal 5.8.4 install; the made project matches the engine template |
+| `ue.py build` | Reached Unreal's build tool, which stopped because that computer had no .NET Framework SDK. A full compile is **not yet confirmed** |
+| `ue.py ui`, Blueprint and C++ guides | Written from the engine's tool source and used by hand in the original project, but the `ui` command itself is **not yet run in a live editor** |
+| The general versions of the sandbox and film scripts | **Not yet run in a live editor.** Checked with stand-ins and against the real tool inputs |
 
 Please open an issue if something fails on your machine.
 
