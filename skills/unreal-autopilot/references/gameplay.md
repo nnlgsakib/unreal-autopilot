@@ -67,6 +67,22 @@ python ue.py py game/enemy.py '{"folder": "/Game/MyGame/AI", "name": "Enemy", "s
 - Variables of a save game class must be instance editable, or Python and other Blueprints cannot set them.
 - Python cannot reach the Enhanced Input local player subsystem in 5.8 (no `SubsystemBlueprintLibrary`). Use the console commands above.
 
+## Sound
+
+```
+python ue.py py game/sound.py '{"folder": "/Game/MyGame/Audio", "name": "Waterfall", "wave": "/Game/Audio/SW_Waterfall", "loop": true, "volume": 0.8, "falloff": [400, 3000], "at": [0, 0, 100]}'
+```
+
+- `MS_<name>` is a MetaSound Source, made with the MetaSound Builder from Python: a Wave Player into a volume multiply into the output. A one-shot sound ends by itself through On Finished.
+- `falloff` [inner, outer] in cm makes `SA_<name>`, a 3D falloff: full volume inside inner, silent beyond outer. Without it the sound is 2D, for music and interface sounds. `at` places an Ambient Sound that plays it.
+- In game logic, use `Audio|PlaySoundatLocation`, `Audio|SpawnSoundAttached` or `Audio|PlaySound2D`.
+- Builder facts (5.8):
+  - `create_source_builder` returns (builder, on play output, on finished input, audio outputs, result).
+  - `create_*_meta_sound_literal` returns (literal, type), so use the first item.
+  - The node class for the player is `MetasoundFrontendClassName("UE", "Wave Player", "Mono")`, and the volume node is `("UE", "Multiply", "Audio by Float")`.
+  - `MetaSoundEditorSubsystem.build_to_asset` saves the asset.
+- Sound for films is in `film.md`.
+
 ## Automated tests
 
 ```

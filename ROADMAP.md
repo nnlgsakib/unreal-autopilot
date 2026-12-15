@@ -1,6 +1,6 @@
 # Roadmap
 
-15 of 34 done.
+16 of 34 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -33,7 +33,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [x] Enemies and NPCs: AI controller that chases the player along the navigation mesh. placed 1513 cm from the player; in Play 252 cm, 4 s later 168 cm (nav volume added by the test) (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools). No test yet
 - [ ] Abilities and combat (Gameplay Ability System). No test yet
-- [ ] Game sound: MetaSounds, 3D sound, music. No test yet
+- [x] Game sound: MetaSounds, 3D sound, music. after 4 s in Play: looping MetaSound playing True, one-shot (0.3 s) stopped True, 3D falloff on the loop True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Destruction, vehicles, physics games. No test yet
 - [ ] Multiplayer: replication, testing with several players. No test yet
 - [ ] Big open worlds: World Partition, HLOD, Data Layers. No test yet
@@ -50,5 +50,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-15)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 12 live tests, not passing: packaging, render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 13 live tests, not passing: packaging, render-crash (2026-12-15)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-15)

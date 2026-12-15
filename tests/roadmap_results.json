@@ -54,6 +54,14 @@
   "unreal": "5.8.4",
   "when": "2026-12-15"
  },
+ "game-audio": {
+  "detail": "after 4 s in Play: looping MetaSound playing True, one-shot (0.3 s) stopped True, 3D falloff on the loop True",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
  "gameplay-basics": {
   "detail": "player BP_PlayerCharacter_C; W held 2 s moved it 691 cm; mouse turned it 136 deg; save game ok",
   "how": "live",
@@ -63,7 +71,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "12 live tests, not passing: packaging, render-crash",
+  "detail": "13 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

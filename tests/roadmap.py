@@ -297,7 +297,12 @@ def performance(project, tmp):
               % (fps, r["frames"], r["frame_ms"]["median"], r["frame_ms"]["p99"]))
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance}
+def game_audio(project, tmp):
+    """game/sound.py in Play mode: a looping MetaSound keeps playing, a one-shot one ends by itself, the loop is 3D."""
+    return staged(project, "_sound.py", [("setup", 2), ("play", 4), ("check", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio}
 RENDERS = {"render-crash"}
 
 
