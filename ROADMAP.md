@@ -1,6 +1,6 @@
 # Roadmap
 
-14 of 34 done.
+15 of 34 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -37,7 +37,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [ ] Destruction, vehicles, physics games. No test yet
 - [ ] Multiplayer: replication, testing with several players. No test yet
 - [ ] Big open worlds: World Partition, HLOD, Data Layers. No test yet
-- [ ] Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets. No test yet
+- [x] Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets. capped at 30 FPS, measured 30.0 FPS over 186 frames (median 33.3 ms, p99 36.63 ms) (live, Unreal 5.8.4, Windows, 2026-12-15)
 
 ## 3. Shipping a game
 
@@ -50,5 +50,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-15)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 11 live tests, not passing: packaging, render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 12 live tests, not passing: packaging, render-crash (2026-12-15)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-15)

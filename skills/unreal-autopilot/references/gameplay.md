@@ -83,3 +83,32 @@ python run_tests.py --filter Project            # every project test; exit code 
   - The hidden editor returns exit code 1 whenever its log has any error, even an unrelated project warning, so `run_tests.py` reads the log and the report instead.
   - A JSON argument on its command line loses its quotes, so `--setup` hands the JSON over as a file.
   - In the open editor, opening a test level asks to save the current one, and that dialog blocks the bridge. Use the hidden editor.
+
+## Performance
+
+```
+python ue.py front
+python ue.py py project/perf.py start
+(let the scene run: Play mode, a camera move, a Sequencer playthrough)
+python ue.py py project/perf.py '{"stop": true, "budget_ms": 16.67}'
+```
+
+- `perf.py` records every real frame and reports:
+  - average FPS
+  - median, p95 and p99 frame time, and the worst frame
+  - the share of frames over the budget
+
+  Budgets: 16.7 ms is 60 FPS, 33.3 ms is 30 FPS.
+- Tested: with `t.MaxFPS 30` it measured 30.0 FPS. Unreal slows down on purpose while it is in the background, so bring it to the front first.
+- Where the time goes. These were not run by the plugin's tests yet:
+  - `stat unit` shows Game, Draw and GPU time.
+  - `stat gpu` breaks GPU time down by pass (Lumen, shadows, Nanite, post process).
+  - `ProfileGPU` writes one frame's GPU breakdown to the log.
+  - `Trace.Start default,gpu`, then `Trace.Stop`, records a trace to open in Unreal Insights (`Engine/Binaries/Win64/UnrealInsights.exe`).
+- Common big costs:
+  - Lumen and virtual shadow maps at high screen percentage
+  - translucent or masked overdraw (foliage, particles)
+  - too many dynamic lights with shadows
+  - many separate meshes instead of instances
+
+  Change one thing at a time and measure again from the same camera.

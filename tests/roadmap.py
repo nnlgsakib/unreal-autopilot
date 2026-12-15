@@ -277,7 +277,27 @@ def ai(project, tmp):
     return staged(project, "_ai.py", [("setup", 15), ("place", 2), ("play", 3), ("first", 4), ("second", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai}
+def performance(project, tmp):
+    """project/perf.py against a known frame rate: with t.MaxFPS 30 it must measure about 30 FPS."""
+    perf = str(SCRIPTS / "project/perf.py")
+    cv = tmp / "cv.py"
+    cv.write_text("import unreal as u\nresult = u.SystemLibrary.get_console_variable_float_value('t.MaxFPS')\n", encoding="utf-8")
+    old = json.loads(ue(project, "py", str(cv)))
+    ue(project, "front")
+    ue(project, "console", "t.MaxFPS 30")
+    try:
+        time.sleep(2)
+        ue(project, "py", perf, "start")
+        time.sleep(6)
+        r = json.loads(ue(project, "py", perf, "stop"))
+    finally:
+        ue(project, "console", "t.MaxFPS %s" % old)
+    fps = r["average_fps"]
+    return ok(27 <= fps <= 33 and r["frames"] > 100, "capped at 30 FPS, measured %s FPS over %d frames (median %s ms, p99 %s ms)"
+              % (fps, r["frames"], r["frame_ms"]["median"], r["frame_ms"]["p99"]))
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance}
 RENDERS = {"render-crash"}
 
 

@@ -63,7 +63,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "11 live tests, not passing: packaging, render-crash",
+  "detail": "12 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
@@ -89,6 +89,14 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "performance": {
+  "detail": "capped at 30 FPS, measured 30.0 FPS over 186 frames (median 33.3 ms, p99 36.63 ms)",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
   "when": "2026-12-15"
  },
  "slash-commands": {
