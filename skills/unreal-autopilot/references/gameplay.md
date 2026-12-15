@@ -18,6 +18,25 @@ It makes, in the folder:
 
 Add game logic afterwards with the graph language (`blueprints.md`): health, pickups, doors, score.
 
+## Menus and HUD
+
+```
+python ue.py py game/ui.py '{"folder": "/Game/MyGame/UI", "hud_for": "/Game/MyGame/BP_GameMode", "menu": {"title": "My Game", "play_level": "/Game/Maps/Level1"}}'
+```
+
+- `WBP_HUD`: a score text and a health bar, with the functions `SetScore(Value)` and `SetHealth(Percent)` for game logic.
+- `BP_GameHUD` (an Unreal HUD class) puts the HUD on screen. `hud_for` sets it as the HUD Class of that game mode, without changing its graphs.
+- `menu` makes:
+  - `WBP_MainMenu`, with a title, Play (opens `play_level`) and Quit
+  - `BP_MenuHUD`, which shows it with the mouse cursor on
+  - `BP_MenuGameMode`, which has no player body
+
+  Set `BP_MenuGameMode` as the GameMode Override in the menu level.
+- More widgets: `UMGToolSet` through Python with `unreal.get_default_object(unreal.UMGToolSet).call_method("AddWidget", (wbp, unreal.Button, "Name", parent, -1))`. Its functions are not plain Python methods. Then set properties on `info.widget`, and set layout on `info.slot`.
+- Button events: `call_method("BindToEventProperty", (wbp, "OnClicked", "PlayButton", unreal.Button))`. In the graph language the event is called `OnClicked(PlayButton)`. Write it in quotes, `(event "OnClicked(PlayButton)" ...)`, or the brackets break the parser.
+- A widget's own variables are read with `Variables|<WidgetBlueprintName>|Get<Name>`, not `Variables|Default|...`.
+- To test, in Play mode `unreal.WidgetLibrary.get_all_widgets_of_class(world, cls, False)` finds the widgets on screen, `widget.call_method("SetScore", (7.0,))` calls a function, and `button.on_clicked.broadcast()` clicks a button.
+
 ## Test in Play mode
 
 1. Start Play mode: `LevelEditorSubsystem.editor_request_begin_play()`. It starts on the next frame, so wait a few seconds before the next script.

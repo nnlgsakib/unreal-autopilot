@@ -1,6 +1,6 @@
 # Roadmap
 
-7 of 33 done.
+8 of 33 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -29,7 +29,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 ## 2. Game development
 
 - [x] Gameplay basics: Enhanced Input, Game Mode, Player Controller, movement, cameras, save games. player BP_PlayerCharacter_C; W held 2 s moved it 624 cm; mouse turned it 231 deg; save game ok (live, Unreal 5.8.4, Windows, 2026-12-15)
-- [ ] Menus and HUD (UMG). No test yet
+- [x] Menus and HUD (UMG). HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Enemies and NPCs: Behavior Trees, StateTree, navigation. No test yet
 - [ ] Abilities and combat (Gameplay Ability System). No test yet
 - [ ] Game sound: MetaSounds, 3D sound, music. No test yet
@@ -49,5 +49,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [ ] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. **Failing:** agents: colorist (2026-12-15)
 - [ ] Slash commands for common jobs: status, picture of the view, safe save. **Failing:** commands: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 7 live tests, not passing: render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 8 live tests, not passing: render-crash (2026-12-15)
 - [ ] CHANGELOG.md and an install section in the README. **Failing:** CHANGELOG.md missing, install section found (2026-12-15)

@@ -178,14 +178,15 @@ def render_crash(project, tmp):
     return ok(False, "no crash, but only %d of 30 frames after 10 minutes" % n)
 
 
-def gameplay_basics(project, tmp):
-    """game/starter.py in Play mode: the player is our character, keys are bound, pushed input moves and turns it."""
-    g, err = str(LIVE / "_gameplay.py"), None
+def staged(project, script, stages):
+    """Run a Play mode test one stage per bridge call (Play mode starts and stops between frames), waiting after each.
+    On an error it still stops Play mode and cleans up, then reports that first error."""
+    g, err = str(LIVE / script), None
     try:
-        for stage, wait in (("setup", 0), ("play", 12), ("push", 2), ("check", 0)):
+        for stage, wait in stages:
             ue(project, "py", g, stage)
             time.sleep(wait)
-    except Exception as e:   # still stop Play mode and clean up, then report this first error
+    except Exception as e:
         err = str(e).strip().splitlines()[-1][:200]
     ue(project, "py", g, "stop")
     time.sleep(5)
@@ -193,7 +194,18 @@ def gameplay_basics(project, tmp):
     return ok(r["ok"] and not err, (err + "; " if err else "") + r["detail"])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics}
+def gameplay_basics(project, tmp):
+    """game/starter.py in Play mode: the player is our character, keys are bound, pushed input moves and turns it."""
+    return staged(project, "_gameplay.py", [("setup", 0), ("play", 12), ("push", 2), ("check", 0)])
+
+
+def ui_umg(project, tmp):
+    """game/ui.py in Play mode: the HUD shows and its functions work; the menu shows, and its Quit button ends the game."""
+    return staged(project, "_ui.py", [("setup", 0), ("play", 12), ("hud", 0), ("stop", 5), ("menu_mode", 0), ("play", 12),
+                                      ("menu", 4), ("quitcheck", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg}
 RENDERS = {"render-crash"}
 
 

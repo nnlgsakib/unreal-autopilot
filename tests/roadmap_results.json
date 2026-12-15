@@ -47,7 +47,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "7 live tests, not passing: render-crash",
+  "detail": "8 live tests, not passing: render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
@@ -80,6 +80,14 @@
   "how": "offline",
   "ok": false,
   "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "ui-umg": {
+  "detail": "HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
   "when": "2026-12-15"
  }
 }
