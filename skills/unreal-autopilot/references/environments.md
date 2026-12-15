@@ -41,7 +41,12 @@ Tested in an empty project: 81 crates landed only on floor and table tops, 9 con
 - **Colour:** tint copies of the rock materials (`BaseColor Tint` on Megascans). Keep `Saturation` at 1 or more, or the tint vanishes. Bounce light from lit water tints shaded walls teal; that is real, keep it subtle.
 - **Water:** opaque plane, dark blue-green, roughness about 0.035, two slow panning normals at 25%. Mirror reflections of the bright opening sell the shot.
 - **The user may fly the viewport while you work.** Set the camera through the bridge right before each picture (`set_level_viewport_camera_info`); `cave.py` does this at the end.
-- Still needs hand work: hanging plants (none were in the test project), flat stacked ledges, wet dark band at the waterline.
+- **Water plugin water body** (tested in the same cave): make a copy of `/Water/Materials/WaterSurface/Water_Material_CustomMesh` and set it as the body's `water_material`. `Absorption` is how far each colour travels (bigger = more of it): the default 10, 150, 350 reads postcard blue; cave sea water looked right at 4, 100, 105 (alpha 8). Keep `Scattering` low (about 0.02, 0.06, 0.06) or shaded water glows like a lit pool. See-through water needs a bottom: lay rocky ground meshes 2.5 to 6 m under the surface.
+- **Plants by traces:** trace down onto rock tops and keep hits with normal Z above 0.55 (grass and flowers in sun, ferns on shaded ledges just above the water); trace up from inside the cave and keep normal Z below -0.2 to hang grass and ferns from the roof edge. Plants lit inside the sun beam sell the shot.
+- **Dust in the beam:** an unlit (emissive) mote material glows in the shade like fireflies. Default Lit, translucent, lighting mode `Surface Per Pixel Lighting`, with only a trace of emissive, shows motes only where the sun hits (tested).
+- **Volumetric fog distance** of about 50 m keeps the shafts inside the cave and stops sunlit fog outside washing the far opening white. Put something sunlit behind the opening (a cliff of big rocks with plants) so it is not empty sky.
+- **Find what is on screen:** trace from the camera through the pixel to get the actor. When deleting a rock, also delete plants inside its bounds, or they float.
+- Still needs hand work: real ivy or vines (none were in the test project), flat stacked ledges, wet dark band at the waterline.
 
 ## Light by kind of place
 
