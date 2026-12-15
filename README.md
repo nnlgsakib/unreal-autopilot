@@ -90,6 +90,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | `world/water_bounce.py` | Ran live in the test cave: moving caustic lines on the roof and wall above the sunlit water |
 | `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
 | `make_cloud.py` | Crashed the editor once on a bad path; now stops with a message first (tested). Cloud bank seen in a test shot, sliding away |
+| `character/retarget.py`, `character/dress.py`, `ANIMATIONS` in `build_reel.py` | Ran live in a Third Person template project: UE4 tutorial mannequin animations retargeted onto UE5 Manny and checked against the source playing beside it; costume part follows the body's pose (same hand position); two characters acting in a test shot. Found and fixed: arms lifted (the alignment needs a new retarget pose), reruns made `_RT1` copies, construction script and getter names in the graph language |
 | `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |
 
 Please open an issue if something fails on your machine.

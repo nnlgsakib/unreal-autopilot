@@ -3,7 +3,7 @@
 Anything with bones: people, animals, monsters, robots, vehicles with moving parts, and plants built as skeletal meshes.
 Order: get the mesh in, check its skeleton, give it physics bodies, animate it (copy animations from another skeleton if needed), dress it, then film it or make it playable.
 
-Status: `character/retarget.py`, `character/dress.py` and `ANIMATIONS` in the film builder were written against the 5.8 source and still need their first live run. Say so when you use them, and check the result in a picture.
+Tested on 5.8 in a Third Person template project: `character/retarget.py` (UE4 tutorial mannequin to UE5 Manny, walk and idle), `character/dress.py` (body plus one part; the part's hand bone sat exactly on the body's), and `ANIMATIONS` in the film builder (two clips in a row on two characters). Cloth, hair, MetaHuman and Mutable below come from the engine source and have not been run yet: say so when you use them.
 
 ## Tools that already exist in 5.8
 
@@ -51,14 +51,18 @@ python ue.py py character/retarget.py '{"source": "/Game/A/SK_Source", "target":
 It makes an IK Rig per mesh with Unreal's automatic setup, a retargeter with chains matched by name, lines up the target's arms with the source pose, and writes retargeted copies.
 - `source_known: false` means Unreal did not recognise that skeleton. Name its chains by hand (`IKRigController.add_retarget_chain`, start and end bone), then run again.
 - `chains_without_partner` lists limbs that will not move. Map them with `IKRetargeterController.set_source_chain`.
-- Look at a result. Feet that slide or sink: set the IK goals in the IK Rig. Arms through the body: compare the two rest poses (A-pose against T-pose).
+- The script lines the target's rest pose up with the source's in a new retarget pose called `Aligned`; the default pose cannot be changed. Without that, a T-pose source on an A-pose target lifts every arm.
+- From the UE4 to the UE5 mannequin, eight `...Metacarpal` chains have no partner. That is normal: UE4 has no metacarpal bones, and the fingers still move.
+- A rerun replaces its own results. Before it overwrote, the batch tool added copies named `_RT1`.
+- **Compare with the source before fixing anything.** Play the source on its own mesh next to the target in the same shot (`ANIMATIONS` with both actors). In the test, arms reaching forward looked like a broken retarget, but the engine's tutorial clips are a rifle walk and a rifle idle.
+- Feet that slide or sink: set the IK goals in the IK Rig. Arms through the body: compare the two rest poses.
 
 Same skeleton but different proportions needs no retargeting. Use the animation directly, or set up compatible skeletons in the Skeleton asset.
 
 ## 4. Animate
 
 - **A film shot:** set `ANIMATIONS` in the shot list, as `(actor label, animation, first frame, end frame)`, and `film/build_reel.py` adds animation tracks. For hand animation, add a Control Rig track (`SequencerControlRigTools`), key the controls, then bake.
-- **A looping background character:** set Animation Mode to "Use Animation Asset" with looping on (`dress.py` does this with `"anim"`).
+- **A looping background character:** set Animation Mode to "Use Animation Asset" with looping on (`dress.py` does this with `"anim"`). It plays in Play mode. In the editor, `play_animation` on a placed actor showed only the rest pose, so look at motion through Sequencer.
 - **A playable character:** make an Animation Blueprint from the skeleton with a state machine (idle, walk, run, jump) or Motion Matching (PoseSearch plugin) for large animation sets. Give it a Character Blueprint with input. `blueprints.md` covers writing the graphs.
 - **Crowds:** many skinned characters are expensive. For far crowds, bake animation into textures (AnimToTexture plugin) or use Mass. Instanced skinned meshes have a memory limit: see "Many skinned meshes" below.
 - **Face:** MetaHumans have a face rig driven by animation curves. Live Link Face on an iPhone, or MetaHuman Animator, records them.
@@ -80,6 +84,8 @@ python ue.py py character/dress.py '{"name": "BP_Hero", "body": "/Game/Hero/SK_B
 ```
 
 - Leader Pose (what `dress.py` uses) is cheapest: parts copy the body's bone transforms and do not run their own animation. Parts need the same bone names. Bones the body lacks stay still.
+- Leader Pose cannot be stored as a default value, so `dress.py` writes it into the construction script with the graph language. Two traps there: the graph is called `ConstructionScript` in the text, not `UserConstructionScript`, and getter nodes drop underscores from component names (`Part_Shirt` becomes `Variables|Default|GetPartShirt`). The script names parts with letters and digits only.
+- A film's animation track on such a Blueprint drives the body, and the parts follow.
 - Body showing through clothes while moving: hide the covered body parts with a material mask, or cut them from the mesh. Do not push the clothes outward.
 - Mixing outfits from different shops: retarget or reskin to one skeleton first.
 

@@ -5,7 +5,7 @@ pose (Leader Pose, set in the construction script), so one animation moves the w
 python ue.py py character/dress.py '{"name": "BP_Hero", "folder": "/Game/Characters", "body": "/Game/Hero/SK_Body",
     "parts": ["/Game/Hero/SK_Shirt", "/Game/Hero/SK_Boots"], "anim": "/Game/Hero/Anims/Idle", "at": [0, 0, 0, 90]}'
 
-anim (optional): an animation that loops in the editor and in Play mode. Leave it out to drive the body from Sequencer
+anim (optional): an animation that loops in Play mode (in the editor, look at motion through Sequencer). Leave it out to drive the body from Sequencer
 or an Animation Blueprint ("anim_bp"). at (optional): x, y, z, yaw to place one in the level.
 For loose props (sword, backpack, glasses) use a socket instead: SkeletalMeshTools.add_socket, then attach a Static Mesh there.
 """
@@ -39,7 +39,7 @@ for i, p in enumerate(c["parts"]):
     h, fail = sds.add_new_subobject(u.AddNewSubobjectParams(parent_handle=root[1] if len(root) > 1 else root[0],
                                                             new_class=u.SkeletalMeshComponent, blueprint_context=bp))
     assert not str(fail), str(fail)
-    name = "Part_" + u.load_asset(p).get_name()
+    name = "Part" + "".join(ch for ch in u.load_asset(p).get_name() if ch.isalnum())   # getter nodes drop other characters
     sds.rename_subobject(h, name)
     L.get_object(L.get_data(h)).set_editor_property("skeletal_mesh_asset", u.load_asset(p))
     names.append(name)
@@ -49,11 +49,10 @@ B.compile_blueprint(bp)
 g = B.get_graph(bp, "UserConstructionScript")
 lead = [t for t in B.find_node_types(g, "SetLeaderPoseComponent") if t.endswith("SetLeaderPoseComponent")]
 assert lead, "SetLeaderPoseComponent node not found"
-body_get = "(Class|SkeletalMeshActor|GetSkeletalMeshComponent :self self)" if B.find_node_types(g, "SkeletalMeshActor|GetSkeletalMeshComponent") \
-    else "(Variables|Default|GetSkeletalMeshComponent)"
+body_get = "(Variables|SkeletalMeshActor|GetSkeletalMeshComponent)"
 lines = "\n  ".join("(%s :self (Variables|Default|Get%s) :NewLeaderBoneComponent %s)" % (lead[0], n, body_get) for n in names)
 if names:
-    B.write_graph_dsl(g, "(fn UserConstructionScript ()\n  %s)" % lines)
+    B.write_graph_dsl(g, "(fn ConstructionScript ()\n  %s)" % lines)   # the graph language calls UserConstructionScript this
 
 cdo = u.get_default_object(bp.generated_class())
 sk = cdo.skeletal_mesh_component
@@ -77,4 +76,4 @@ if c["at"]:
     a.set_actor_label(c["name"][3:] if c["name"].startswith("BP_") else c["name"])
     placed = a.get_actor_label()
 result = {"blueprint": path, "parts": names, "placed": placed}
-print(json.dumps(result))
+
