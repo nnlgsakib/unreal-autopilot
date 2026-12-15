@@ -1,6 +1,6 @@
 # Roadmap
 
-13 of 34 done.
+14 of 34 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -43,7 +43,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [ ] Packaged playable build (Windows first, then Android and consoles). Test written, not run live yet
 - [x] Automation and Functional Tests, run on every change. hidden editor ran the level's tests: {'Bad': 'Fail', 'Good': 'Success'} (live, Unreal 5.8.4, Windows, 2026-12-15)
-- [ ] Source control for Unreal: Git LFS or Perforce, file locking. No test yet
+- [x] Source control for Unreal: Git LFS or Perforce, file locking. git: .umap goes to LFS and is lockable: True; Saved and Intermediate ignored, Content kept: True (2026-12-15)
 - [ ] Mobile, VR (OpenXR), localisation. No test yet
 
 ## 4. The plugin itself

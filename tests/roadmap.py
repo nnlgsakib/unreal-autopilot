@@ -115,7 +115,24 @@ def live_suite(results):
     return ok(ids and not bad, "%d live tests, not passing: %s" % (len(ids), ", ".join(bad) or "none"))
 
 
-OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install}
+def source_control():
+    """project/git_setup.py in a temporary project: real git must ignore Saved/ and send .uasset to LFS, lockable."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        (root / "Demo.uproject").write_text("{}", encoding="utf-8")
+        r = subprocess.run([sys.executable, str(SCRIPTS / "project/git_setup.py"), str(root), "--init"], capture_output=True, text=True)
+        if r.returncode:
+            return ok(False, (r.stdout + r.stderr).strip()[-200:])
+        git = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        attrs = git("check-attr", "filter", "lockable", "--", "Content/Maps/Main.umap")
+        ignored = git("check-ignore", "Saved/Logs/x.log", "Intermediate/a", "Content/Maps/Main.umap").splitlines()
+        good = "filter: lfs" in attrs and "lockable: set" in attrs and ignored == ["Saved/Logs/x.log", "Intermediate/a"]
+        return ok(good, "git: .umap goes to LFS and is lockable: %s; Saved and Intermediate ignored, Content kept: %s"
+                  % ("filter: lfs" in attrs and "lockable: set" in attrs, ignored == ["Saved/Logs/x.log", "Intermediate/a"]))
+
+
+OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install, "source-control": source_control}
 
 
 # --- tests that drive the editor from outside: pictures and renders --------------------------------------------------

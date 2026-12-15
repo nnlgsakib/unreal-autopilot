@@ -98,6 +98,13 @@
   "os": "Windows",
   "when": "2026-12-15"
  },
+ "source-control": {
+  "detail": "git: .umap goes to LFS and is lockable: True; Saved and Intermediate ignored, Content kept: True",
+  "how": "offline",
+  "ok": true,
+  "os": "Windows",
+  "when": "2026-12-15"
+ },
  "ui-umg": {
   "detail": "HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True",
   "how": "live",

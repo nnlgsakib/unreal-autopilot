@@ -41,3 +41,13 @@ Empty means black: add a Directional Light (Atmosphere Sun Light on), Sky Atmosp
 ## Writing your own tools
 
 When nothing fits, write a script, keep it, and reuse it. See "Write a new script" in `control.md`.
+
+## Source control
+
+`python project/git_setup.py PROJECT [--init]` writes two files:
+- `.gitignore`, so the generated folders (Binaries, DerivedDataCache, Intermediate, Saved) stay out.
+- `.gitattributes`, which puts binary assets in Git LFS and makes `.uasset` and `.umap` lockable.
+
+It never overwrites existing files. `--init` also runs `git init` and `git lfs install --local`: ask first.
+
+Assets cannot be merged, so lock before editing: `git lfs lock Content/Maps/Main.umap`, and `git lfs unlock` after. Locking needs a server with LFS locks (GitHub, GitLab, Gitea). Big art teams often use Perforce instead. Unreal's Revision Control menu supports both.
