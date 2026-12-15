@@ -1,7 +1,7 @@
 {
   "name": "unreal-autopilot",
   "displayName": "Unreal Autopilot",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Claude works in your running Unreal Engine 5.8 editor like a developer: new projects and levels, Blueprints and their logic, Niagara effects, C++ with Live Coding, clicks and typing in editor panels, any asset type, any environment (interiors, cities, caves, landscapes), characters (retargeting, animation, costumes, cloth, hair), colour grading and stylized looks with a colorist agent, PCG scattering, Sequencer films and 4K renders, and finding root causes in logs, crash reports and engine source. Includes the MCP connection, a Python bridge and ready-made scripts.",
   "author": {
     "name": "nnlgsakib",

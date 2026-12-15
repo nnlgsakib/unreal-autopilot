@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0 (2026-12-16)
+
+- Enemies and NPCs: `game/enemy.py`, an AI controller that chases the player along the navigation mesh.
+- Game sound: `game/sound.py` builds MetaSounds from Python, with 3D falloff.
+- Abilities: `game/ability.py` sets up the Gameplay Ability System from Blueprints: an effect, an ability, and granting it to a character.
+- Vehicles: `game/vehicle.py` makes a drivable Chaos car with controls, camera and game mode.
+- Destruction: `game/destructible.py` makes meshes fractured with Dataflow.
+- Open worlds: `game/open_world.py` makes a World Partition level with Data Layers.
+- Multiplayer: test with a listen server and a client in one editor.
+- Performance: `project/perf.py` gives frame-time statistics.
+- Source control: `project/git_setup.py` sets up git with LFS.
+- Guide: what Python cannot do in 5.8:
+  - Behavior Trees and StateTree
+  - Mutable
+  - cloth weight maps
+  - hair without a groom
+  - the Motion Matching node
+  - MetaHuman builds without rigging
+
 ## 0.7.0 (2026-12-15)
 
 - Gameplay: `game/starter.py` makes player controls, a character with a camera, a game mode and a save game. `game/ui.py` makes a HUD and a main menu.
