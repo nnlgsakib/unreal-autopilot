@@ -1,6 +1,6 @@
 # Roadmap
 
-9 of 33 done.
+12 of 33 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -47,7 +47,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 ## 4. The plugin itself
 
-- [ ] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. **Failing:** agents: colorist (2026-12-15)
-- [ ] Slash commands for common jobs: status, picture of the view, safe save. **Failing:** commands: none (2026-12-15)
+- [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-15)
+- [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-15)
 - [ ] Every live test passed in the last live run. **Failing:** 10 live tests, not passing: packaging, render-crash (2026-12-15)
-- [ ] CHANGELOG.md and an install section in the README. **Failing:** CHANGELOG.md missing, install section found (2026-12-15)
+- [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-15)

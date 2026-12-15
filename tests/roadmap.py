@@ -77,14 +77,29 @@ def offline_tools():
     return ok(r.returncode == 0 and "all checks passed" in r.stdout, (r.stdout + r.stderr).strip().splitlines()[-1][:120])
 
 
+def broken_refs(path):
+    """Frontmatter with a description, and every guide or script a file names must exist."""
+    import re
+    text = path.read_text(encoding="utf-8")
+    bad = [] if text.startswith("---\n") and "\ndescription: " in text.split("\n---", 1)[0] else ["frontmatter"]
+    skill = REPO / "skills/unreal-autopilot"
+    for ref in set(re.findall(r"references/[\w-]+\.md", text)):
+        bad += [] if (skill / ref).exists() else [ref]
+    for scr in set(re.findall(r"\b((?:game|project|film|look|character|world|sandbox)/[\w-]+\.py)", text)):
+        bad += [] if (skill / "scripts" / scr).exists() else [scr]
+    return ["%s: %s" % (path.name, b) for b in bad]
+
+
 def more_agents():
-    names = sorted(p.stem for p in (REPO / "agents").glob("*.md"))
-    return ok(len(names) >= 5, "agents: " + ", ".join(names))
+    files = sorted((REPO / "agents").glob("*.md"))
+    bad = [b for f in files for b in broken_refs(f)]
+    return ok(len(files) >= 5 and not bad, "agents: %s; broken: %s" % (", ".join(f.stem for f in files), ", ".join(bad) or "none"))
 
 
 def slash_commands():
-    names = sorted(p.stem for p in (REPO / "commands").glob("*.md")) if (REPO / "commands").is_dir() else []
-    return ok(len(names) >= 3, "commands: " + (", ".join(names) or "none"))
+    files = sorted((REPO / "commands").glob("*.md")) if (REPO / "commands").is_dir() else []
+    bad = [b for f in files for b in broken_refs(f)]
+    return ok(len(files) >= 3 and not bad, "commands: %s; broken: %s" % (", ".join(f.stem for f in files) or "none", ", ".join(bad) or "none"))
 
 
 def changelog_install():

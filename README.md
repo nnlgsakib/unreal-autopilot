@@ -12,7 +12,8 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
 | **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), gameplay (player controls, character and camera, game mode, save games, menus and HUD), characters (skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman), colour grading and stylized looks (with a `colorist` agent), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
-| **`colorist` agent** | A colour specialist Claude can hand grading to: measures pictures with colour scopes, applies and tunes looks (film, teal and orange, noir, vintage, toon, anime, pixel art, painterly), matches a reference picture, and can always undo |
+| **Agents** | Specialists Claude can hand work to: `colorist` (grading by colour scopes), `level-designer`, `gameplay-programmer` (proves features in Play mode), `technical-artist` (materials, effects, performance), `qa-tester` (plays through, reports bugs with evidence) |
+| **Slash commands** | `/unreal-status`, `/unreal-shot` (picture of the viewport, described), `/unreal-save` (saves everything without dialogs) |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |

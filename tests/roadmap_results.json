@@ -8,9 +8,9 @@
   "when": "2026-12-15"
  },
  "changelog-install": {
-  "detail": "CHANGELOG.md missing, install section found",
+  "detail": "CHANGELOG.md found, install section found",
   "how": "offline",
-  "ok": false,
+  "ok": true,
   "os": "Windows",
   "when": "2026-12-15"
  },
@@ -70,9 +70,9 @@
   "when": "2026-12-15"
  },
  "more-agents": {
-  "detail": "agents: colorist",
+  "detail": "agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none",
   "how": "offline",
-  "ok": false,
+  "ok": true,
   "os": "Windows",
   "when": "2026-12-15"
  },
@@ -84,9 +84,9 @@
   "when": "2026-12-15"
  },
  "slash-commands": {
-  "detail": "commands: none",
+  "detail": "commands: unreal-save, unreal-shot, unreal-status; broken: none",
   "how": "offline",
-  "ok": false,
+  "ok": true,
   "os": "Windows",
   "when": "2026-12-15"
  },
