@@ -94,8 +94,17 @@ state = {"next": 0.0, "beat": 0.0}
 
 def tick(_):
     now = time.time()
-    if now < state["next"]:
+    # A popup inside a running script keeps the editor ticking; running Python again inside it crashed the editor.
+    if now < state["next"] or state.get("busy"):
         return
+    state["busy"] = True
+    try:
+        serve(now)
+    finally:
+        state["busy"] = False
+
+
+def serve(now):
     state["next"] = now + 0.1
     if now > state["beat"]:
         state["beat"] = now + 1

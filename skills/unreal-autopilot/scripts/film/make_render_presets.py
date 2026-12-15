@@ -1,4 +1,4 @@
-"""Saves two render presets (Draft 1080p and 4K) next to the sequence and fills the Movie Render Queue. It never starts a render.
+"""Saves render presets (Draft 1080p, 4K, and two clay looks in 4K) next to the sequence and fills the Movie Render Queue. It never starts a render.
 
 python ue.py py make_render_presets.py <shots.py> [FRAME]
 FRAME continues a stopped 4K render from that frame and adds a small job for the sound of the whole film. Use the first frame of a shot.
@@ -32,7 +32,10 @@ def size(short):   # short side in pixels, the long side from ASPECT, both even
     return (long, short) if ASPECT[0] >= ASPECT[1] else (short, long)
 
 
-for name, (w, h), samples in (("MRQ_Draft", size(1080), 4), ("MRQ_4K", size(2160), 8)):
+# Clay: grey models with the real light, like Blender's clay view. ClayWater keeps the water's colour and reflections.
+PRESETS = (("MRQ_Draft", size(1080), 4, u.MoviePipelineDeferredPassBase), ("MRQ_4K", size(2160), 8, u.MoviePipelineDeferredPassBase),
+           ("MRQ_Clay", size(2160), 8, u.MoviePipelineDeferredPass_LightingOnly), ("MRQ_ClayWater", size(2160), 8, u.MoviePipelineDeferredPass_DetailLighting))
+for name, (w, h), samples, look in PRESETS:
     path = P + "/" + name
     c = u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else tools.create_asset(name, P, u.MoviePipelinePrimaryConfig, None)
     get = c.find_or_add_setting_by_class
@@ -42,7 +45,10 @@ for name, (w, h), samples in (("MRQ_Draft", size(1080), 4), ("MRQ_4K", size(2160
     o.output_resolution = u.IntPoint(w, h)
     o.use_custom_frame_rate, o.output_frame_rate = True, u.FrameRate(FPS, 1)
     o.override_existing_output = True
-    get(u.MoviePipelineDeferredPassBase)   # never path tracing: heavy foliage can hang the graphics card
+    for x in list(c.get_all_settings()):   # one look per preset; never path tracing: heavy foliage can hang the graphics card
+        if isinstance(x, u.MoviePipelineDeferredPassBase) and type(x) is not look:
+            c.remove_setting(x)
+    get(look)
     get(u.MoviePipelineImageSequenceOutput_PNG).write_alpha = False
     get(u.MoviePipelineWaveOutput)
     # No MP4: the engine gives it the sound only at the end, so Windows keeps every frame in memory until then (33 MB each in 4K).
@@ -75,7 +81,7 @@ for j in list(q.get_jobs()):
     if str(j.job_name).startswith(REEL + " "):   # other people's jobs stay
         q.delete_job(j)
 # The draft job is switched off; tick it and untick the other for a quick test.
-for name, on in (("MRQ_Draft", False), ("MRQ_4K", True)):
+for name, on in (("MRQ_Draft", False), ("MRQ_4K", True), ("MRQ_Clay", False), ("MRQ_ClayWater", False)):
     j = q.allocate_new_job(u.MoviePipelineExecutorJob)
     j.job_name = REEL + " " + name[4:]
     j.map = u.SoftObjectPath(MAP + "." + MAP.rsplit("/", 1)[1])

@@ -22,6 +22,8 @@ The user presses Render, unless they clearly ask you to. A 4K render uses the wh
 
 Phone video (Reels, TikTok, Shorts): `ASPECT = (9, 16)` in the shot list. `build_reel.py` sets the camera filmback and `make_render_presets.py` the sizes (1080 x 1920, 2160 x 3840). The sensor is then only 20 mm wide, so a lens looks much longer than in 16:9: use 14 to 20 mm where the shot must show the surroundings. Tested on a sea cave: 24 mm and up showed only the boat.
 
+Clay version (like Blender's clay or Workbench view): `make_render_presets.py` also makes `MRQ_Clay` (Lighting Only pass: grey models, real light, water turns into a flat grey floor) and `MRQ_ClayWater` (Detail Lighting pass: grey models with normal-map detail, water keeps its colour). Their jobs start unticked. To see them in the editor: `AutomationLibrary.set_editor_active_viewport_view_mode(ViewModeIndex.VMI_LIGHTING_ONLY)` or `VMI_LIT_DETAIL_LIGHTING`. The view mode called `VMI_CLAY` in 5.8 is a debug view with wire lines, not a clay render.
+
 Baked physics (a floating boat recorded into keys) plays inside the film with `SUBSEQUENCES = [(path, first, end)]`.
 
 Find camera spots with line traces from the subject to the camera before writing poses: a rock between them is easy to miss in numbers, and a pose too close to the subject fills the tall frame with it.
