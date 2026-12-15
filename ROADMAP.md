@@ -1,6 +1,6 @@
 # Roadmap
 
-16 of 34 done.
+17 of 34 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -35,7 +35,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [ ] Abilities and combat (Gameplay Ability System). No test yet
 - [x] Game sound: MetaSounds, 3D sound, music. after 4 s in Play: looping MetaSound playing True, one-shot (0.3 s) stopped True, 3D falloff on the loop True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Destruction, vehicles, physics games. No test yet
-- [ ] Multiplayer: replication, testing with several players. No test yet
+- [x] Multiplayer: replication, testing with several players. listen server and client: 2 and 2 players; server moved its player 5 m, client sees it 0 cm from there; play settings restored True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Big open worlds: World Partition, HLOD, Data Layers. No test yet
 - [x] Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets. capped at 30 FPS, measured 30.0 FPS over 186 frames (median 33.3 ms, p99 36.63 ms) (live, Unreal 5.8.4, Windows, 2026-12-15)
 
@@ -50,5 +50,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-15)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 13 live tests, not passing: packaging, render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 14 live tests, not passing: packaging, render-crash (2026-12-15)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-15)

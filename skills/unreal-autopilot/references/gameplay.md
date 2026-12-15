@@ -83,6 +83,21 @@ python ue.py py game/sound.py '{"folder": "/Game/MyGame/Audio", "name": "Waterfa
   - `MetaSoundEditorSubsystem.build_to_asset` saves the asset.
 - Sound for films is in `film.md`.
 
+## Multiplayer
+
+- Test with two players in one editor:
+  1. Set the editor play settings `PlayNumberOfClients` 2, `PlayNetMode` `PIE_ListenServer` and `RunUnderOneProcess` true.
+  2. Start Play mode.
+  3. `EditorLevelLibrary.get_pie_worlds(False)` gives every world, and `SystemLibrary.is_server(world)` tells the server from the client.
+- The play settings fields are private in Python. Read and set them with `ObjectTools.get_properties` and `set_properties` on `/Script/UnrealEd.Default__LevelEditorPlaySettings`. These are the user's editor preferences, so put the old values back afterwards. `tests/live/_mp.py` does this.
+- Tested: with the `game/starter.py` character, a move made on the server reached the client exactly. Characters replicate movement by themselves.
+- Your own state, such as health, score or doors, must be marked to replicate:
+  - Replicates on the actor
+  - Replication on each variable
+  - events set to Run on Server for requests from a client
+
+  Change state on the server only. Not tested by the plugin yet.
+
 ## Automated tests
 
 ```

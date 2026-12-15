@@ -302,7 +302,12 @@ def game_audio(project, tmp):
     return staged(project, "_sound.py", [("setup", 2), ("play", 4), ("check", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio}
+def multiplayer(project, tmp):
+    """Listen server plus one client in Play mode: both have two players, and a move on the server reaches the client."""
+    return staged(project, "_mp.py", [("setup", 0), ("play", 20), ("move", 3), ("check", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer}
 RENDERS = {"render-crash"}
 
 

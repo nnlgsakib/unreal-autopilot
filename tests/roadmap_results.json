@@ -71,7 +71,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "13 live tests, not passing: packaging, render-crash",
+  "detail": "14 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
@@ -90,6 +90,14 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
+  "when": "2026-12-15"
+ },
+ "multiplayer": {
+  "detail": "listen server and client: 2 and 2 players; server moved its player 5 m, client sees it 0 cm from there; play settings restored True",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
   "when": "2026-12-15"
  },
  "offline-tools": {
