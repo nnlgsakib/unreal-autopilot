@@ -205,7 +205,17 @@ def ui_umg(project, tmp):
                                       ("menu", 4), ("quitcheck", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg}
+def packaging(project, tmp):
+    """project/package.py: a Development build of the test project that cooks, and starts a world without a window."""
+    out = tmp / "package"
+    r = subprocess.run([sys.executable, str(SCRIPTS / "project/package.py"), str(out), "--project", str(project)],
+                       capture_output=True, text=True, timeout=7200)
+    lines = (r.stdout + r.stderr).strip().splitlines()
+    start = [x for x in lines if x.startswith("start check:")]
+    return ok(r.returncode == 0 and start and "ok," in start[0], (start or lines[-1:] or ["no output"])[0][:200])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging}
 RENDERS = {"render-crash"}
 
 

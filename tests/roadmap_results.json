@@ -47,7 +47,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "8 live tests, not passing: render-crash",
+  "detail": "9 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

@@ -40,7 +40,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 ## 3. Shipping a game
 
-- [ ] Packaged playable build (Windows first, then Android and consoles). No test yet
+- [ ] Packaged playable build (Windows first, then Android and consoles). Test written, not run live yet
 - [ ] Automation and Functional Tests, run on every change. No test yet
 - [ ] Source control for Unreal: Git LFS or Perforce, file locking. No test yet
 - [ ] Mobile, VR (OpenXR), localisation. No test yet
@@ -49,5 +49,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [ ] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. **Failing:** agents: colorist (2026-12-15)
 - [ ] Slash commands for common jobs: status, picture of the view, safe save. **Failing:** commands: none (2026-12-15)
-- [ ] Every live test passed in the last live run. **Failing:** 8 live tests, not passing: render-crash (2026-12-15)
+- [ ] Every live test passed in the last live run. **Failing:** 9 live tests, not passing: packaging, render-crash (2026-12-15)
 - [ ] CHANGELOG.md and an install section in the README. **Failing:** CHANGELOG.md missing, install section found (2026-12-15)
