@@ -11,7 +11,8 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | Part | What it does |
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
-| **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), characters (skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), characters (skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman), colour grading and stylized looks (with a `colorist` agent), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **`colorist` agent** | A colour specialist Claude can hand grading to: measures pictures with colour scopes, applies and tunes looks (film, teal and orange, noir, vintage, toon, anime, pixel art, painterly), matches a reference picture, and can always undo |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
@@ -91,6 +92,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
 | `make_cloud.py` | Crashed the editor once on a bad path; now stops with a message first (tested). Cloud bank seen in a test shot, sliding away |
 | `character/retarget.py`, `character/dress.py`, `ANIMATIONS` in `build_reel.py` | Ran live in a Third Person template project: UE4 tutorial mannequin animations retargeted onto UE5 Manny and checked against the source playing beside it; costume part follows the body's pose (same hand position); two characters acting in a test shot. Found and fixed: arms lifted (the alignment needs a new retarget pose), reruns made `_RT1` copies, construction script and getter names in the graph language |
+| `look/grade.py`, `pictures.py scopes`, `colorist` agent tools | Ran live in a Third Person template project: six colour looks measured against neutral with the scopes, four stylize passes (toon, painting, pixel art, anime) seen in pictures, removed again with `off`. Found and fixed: warm and cold looks were reversed (white balance direction), scrambled stylize passes (screen reads), empty passes (blendable arguments, reused asset names) |
 | `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |
 
 Please open an issue if something fails on your machine.

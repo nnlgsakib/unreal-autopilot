@@ -3,6 +3,7 @@
 python pictures.py sheet OUT.png A.png B.png ... [--cols 2] [--width 900]
 python pictures.py record OUT.mkv X Y W H [--frames 40]      record part of the screen (Windows, needs ffmpeg)
 python pictures.py flicker A.mkv B.mkv ... [--box X0,Y0,X1,Y1]   compare recordings (needs ffmpeg)
+python pictures.py scopes A.png [REF.png]     colour numbers of a picture, and how far it is from a reference (needs numpy)
 Needs Pillow; flicker also needs numpy. A lower "sparkles" number is better; compare runs of the same view only.
 """
 import argparse
@@ -14,6 +15,7 @@ sub = ap.add_subparsers(dest="cmd", required=True)
 p = sub.add_parser("sheet"); p.add_argument("out"); p.add_argument("files", nargs="+"); p.add_argument("--cols", type=int, default=2); p.add_argument("--width", type=int, default=900)
 p = sub.add_parser("record"); p.add_argument("out"); p.add_argument("area", nargs=4, type=int); p.add_argument("--frames", type=int, default=40)
 p = sub.add_parser("flicker"); p.add_argument("files", nargs="+"); p.add_argument("--box")
+p = sub.add_parser("scopes"); p.add_argument("file"); p.add_argument("ref", nargs="?")
 
 
 def sheet(a):
@@ -34,6 +36,40 @@ def record(a):
                     "-offset_y", y, "-video_size", w + "x" + h, "-i", "desktop", "-frames:v", str(a.frames), "-c:v", "ffv1", "-pix_fmt", "bgr0", a.out], check=True)
 
 
+def measure(path):
+    """What a colourist reads off scopes: brightness spread, clipping, saturation, and the colour cast in
+    shadows, mid-tones and highlights (red minus blue and green minus magenta, in 0..255 steps)."""
+    import numpy as np
+    from PIL import Image
+    p = np.asarray(Image.open(path).convert("RGB").resize((480, 270)), dtype=np.float32)
+    lum = p @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    mx, mn = p.max(2), p.min(2)
+    out = {"brightness 1/5/50/95/99 %": [round(float(np.percentile(lum, q))) for q in (1, 5, 50, 95, 99)],
+           "crushed % (below 3)": round(float((lum < 3).mean() * 100), 1),
+           "clipped % (above 252)": round(float((mx > 252).mean() * 100), 1),
+           "saturation 0..100": round(float(np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0).mean() * 100), 1)}
+    for name, lo, hi in (("shadows", 0, 64), ("midtones", 64, 180), ("highlights", 180, 256)):
+        m = (lum >= lo) & (lum < hi)
+        if m.sum() < 50:
+            out[name] = "too few pixels"
+            continue
+        r, g, b = (float(p[..., i][m].mean()) for i in range(3))
+        out[name] = {"share %": round(float(m.mean() * 100)), "warm(+)/cool(-)": round(r - b, 1), "green(+)/magenta(-)": round(g - (r + b) / 2, 1)}
+    return out
+
+
+def scopes(a):
+    m = measure(a.file)
+    if a.ref:
+        r = measure(a.ref)
+        m = {"picture": m, "reference": r, "difference (picture minus reference)": {
+            "median brightness": m["brightness 1/5/50/95/99 %"][2] - r["brightness 1/5/50/95/99 %"][2],
+            "saturation": round(m["saturation 0..100"] - r["saturation 0..100"], 1),
+            **{k: {kk: round(m[k][kk] - r[k][kk], 1) for kk in ("warm(+)/cool(-)", "green(+)/magenta(-)")}
+               for k in ("shadows", "midtones", "highlights") if isinstance(m[k], dict) and isinstance(r[k], dict)}}}
+    print(json.dumps(m, indent=1))
+
+
 def flicker(a):
     import numpy as np
     for f in a.files:
@@ -52,4 +88,4 @@ def flicker(a):
 
 
 a = ap.parse_args()
-{"sheet": sheet, "record": record, "flicker": flicker}[a.cmd](a)
+{"sheet": sheet, "record": record, "flicker": flicker, "scopes": scopes}[a.cmd](a)

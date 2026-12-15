@@ -1,14 +1,28 @@
 {
   "name": "unreal-autopilot",
   "description": "Unreal Autopilot: Claude works in your running Unreal Editor, from a new project to Blueprints, C++, scenes and 4K film.",
-  "owner": { "name": "nnlgsakib", "url": "https://github.com/nnlgsakib" },
+  "owner": {
+    "name": "nnlgsakib",
+    "url": "https://github.com/nnlgsakib"
+  },
   "plugins": [
     {
       "name": "unreal-autopilot",
       "source": "./",
-      "description": "New projects, Blueprints, Niagara effects, C++ with Live Coding, editor window control, any environment (interiors, cities, caves, landscapes), PCG scattering, Sequencer films and 4K renders in a live Unreal Engine 5.8 editor, with MCP connection, Python bridge and engine-source debugging.",
+      "description": "New projects, Blueprints, Niagara effects, C++ with Live Coding, editor window control, any environment (interiors, cities, caves, landscapes), characters and animation, colour grading and stylized looks, PCG scattering, Sequencer films and 4K renders in a live Unreal Engine 5.8 editor, with MCP connection, Python bridge and engine-source debugging.",
       "category": "development",
-      "tags": ["unreal-engine", "ue5", "mcp", "blueprint", "niagara", "cpp", "pcg", "cinematic"]
+      "tags": [
+        "unreal-engine",
+        "ue5",
+        "mcp",
+        "blueprint",
+        "niagara",
+        "cpp",
+        "pcg",
+        "cinematic",
+        "characters",
+        "color-grading"
+      ]
     }
   ]
 }
