@@ -30,6 +30,19 @@ Tested in an empty project: 81 crates landed only on floor and table tops, 9 con
 | Repeating along a line: fences, pipes, cables, roads, rails | Spline mesh actors, or a PCG graph with a `Spline Sampler` node |
 | Large repetition: city blocks, rubble, crates, books on shelves | PCG (`scatter.py` with `"surface": "any"`) or Instanced Static Mesh components |
 
+## Caves (tested on 5.8.4 against a sea-cave photo)
+
+`scripts/world/cave.py` builds one from real rock meshes in a new level: walls and roof, a roof opening with a sun shaft, an open far end, ledges, water, sun, fog and fixed exposure. Start there, then dress by hand. Lessons from building it:
+
+- **Walls from boulders.** Big round boulders (Megascans tested) placed around an oval, 9 to 13 m each, plus an outer layer 1.5 times bigger, close a tunnel. Scale each rock to a target size, not by a fixed factor: a 5 m boulder at 10x crossed the whole tunnel.
+- **Rock pivots sit at the base**, not the centre, so placing or testing by position maths is off by metres.
+- **Cut openings with traces, not maths.** Cast rays from the sun through the wanted opening and delete every rock they hit (`unreal.SystemLibrary.line_trace_single` works in the editor world on Megascans collision). That gives a clean shaft exactly along the sun.
+- **Light:** low sun intensity (20) with a fixed exposure (min = max EV100, about -3), Sky Light 0.5, volumetric fog density 0.02 with dark warm inscattering colour and the sun's Volumetric Scattering Intensity 6. Auto exposure washed the cave white; a bluish fog colour turned every rock teal.
+- **Colour:** tint copies of the rock materials (`BaseColor Tint` on Megascans). Keep `Saturation` at 1 or more, or the tint vanishes. Bounce light from lit water tints shaded walls teal; that is real, keep it subtle.
+- **Water:** opaque plane, dark blue-green, roughness about 0.035, two slow panning normals at 25%. Mirror reflections of the bright opening sell the shot.
+- **The user may fly the viewport while you work.** Set the camera through the bridge right before each picture (`set_level_viewport_camera_info`); `cave.py` does this at the end.
+- Still needs hand work: hanging plants (none were in the test project), flat stacked ledges, wet dark band at the waterline.
+
 ## Light by kind of place
 
 Lumen does bounce light and reflections by itself: keep it on. Exposure last, with an infinite Post Process Volume.
