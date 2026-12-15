@@ -1,4 +1,5 @@
-# Makes a volume material for mist that lies on water, drifts with the wind and forms banks, and puts it in the level as a box.
+# Makes a volume material for low mist that lies on a flat height (lake, swamp, cave or dungeon floor, city street), drifts and forms banks,
+# and puts it in the level as a box. water_cm is the height the mist lies on.
 # The level needs an Exponential Height Fog with Volumetric Fog on, and its volumetric fog distance must reach the far shore.
 # python ue.py script lake_mist.py '{"material": "/Game/Life/M_LakeMist", "water_cm": 10080, "center_cm": [0, 0], "size_m": 9000}'
 import json

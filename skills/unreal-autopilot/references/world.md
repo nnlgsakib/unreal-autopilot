@@ -1,4 +1,6 @@
-# World: terrain, ground, water, light
+# Open terrain: heightmaps, landscape material, water, outdoor light
+
+For any other kind of place (rooms, cities, caves, underwater, space) start with `environments.md`; the material and light advice here still applies.
 
 ## Maps to landscape
 

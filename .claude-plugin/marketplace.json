@@ -6,7 +6,7 @@
     {
       "name": "unreal-autopilot",
       "source": "./",
-      "description": "New projects, Blueprints, Niagara effects, C++ with Live Coding, editor window control, landscapes, PCG forests, Sequencer films and 4K renders in a live Unreal Engine 5.8 editor, with MCP connection, Python bridge and engine-source debugging.",
+      "description": "New projects, Blueprints, Niagara effects, C++ with Live Coding, editor window control, any environment (interiors, cities, caves, landscapes), PCG scattering, Sequencer films and 4K renders in a live Unreal Engine 5.8 editor, with MCP connection, Python bridge and engine-source debugging.",
       "category": "development",
       "tags": ["unreal-engine", "ue5", "mcp", "blueprint", "niagara", "cpp", "pcg", "cinematic"]
     }

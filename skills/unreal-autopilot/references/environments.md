@@ -1,0 +1,64 @@
+# Any environment: interiors, cities, caves, sci-fi, underwater, space, stylized
+
+The other guides grew out of one outdoor valley. This one is the general method. Terrain from heightmaps is only one way to get ground (`world.md`).
+
+## The method, for every kind of place
+
+1. **Reference.** Ask for pictures or describe the target in a few words: place, time of day, weather, mood, camera height. Write down what the eye notices first.
+2. **Blockout with simple shapes.** Cubes, cylinders and planes from `/Engine/BasicShapes/` with `SceneTools.add_to_scene_from_asset` (location, rotation, scale in the `xform`). 1 unit = 1 cm: a door is about 210 x 90 cm, a ceiling 270 to 300 cm, a street lane 350 cm, a human eye 160 cm. Get size and composition right before any detail. `PrimitiveTools.add_cube/add_sphere/add_cylinder/add_cone` add shapes to an existing actor (one actor per room or building keeps the outliner tidy).
+3. **Camera early.** Put the camera where the picture will be taken (`EditorAppToolset.SetCameraTransform`, or a Cine Camera) and look through it after every step. A place only has to work from where it is seen.
+4. **Real assets.** Search the project (`AssetTools.find_assets`), then Fab (`FabToolset`, only what the user owns or free, and ask before installing). Modular kits (walls, floors, pillars) snap on a grid: read one piece's bounds and place the rest by multiples. Never invent meshes; say what is missing.
+5. **Light** (below). Most of the look comes from here.
+6. **Dressing.** Hand-place hero objects, scatter the rest with `sandbox/scatter.py` (`"surface": "any"` drops objects onto floors, tables, roofs, cave floors or ceilings; `only_tag` limits it to tagged actors), Niagara for life in the air (`niagara.md`), decals for dirt and wear.
+7. **Atmosphere and grade.** Fog, Local Fog Volumes, volume materials, Post Process Volume.
+8. **Check from the camera**, next to the reference, and fix the biggest difference first.
+
+## Scatter on any surface (tested on 5.8.4)
+
+`scatter.py` with `"surface": "any"` makes a grid of points at the **height of the PCG volume's centre**, jitters it, and casts a ray from each point (`World Raycast` node, input pin `Origins`). Down lands on the first top below: floor, table, shelf, roof, cave floor. Up lands on the first underside above: ceiling, cave roof, bridge. Make the volume the same size as `area_m`, with its centre between floor and ceiling, one storey per volume. `only_tag` sets the ray to need actors with that tag (Actor Tags on the actor). Engine shapes and most meshes have their pivot in the middle, so raise `sink_cm` to stop them sinking halfway.
+
+Tested in an empty project: 81 crates landed only on floor and table tops, 9 cones hung from a ceiling tagged `Ceiling`.
+
+## Ground and shapes without a heightmap
+
+| Need | Way |
+|---|---|
+| Flat or hand-shaped ground | New landscape from the Landscape mode (user clicks) and its sculpt tools, or plain meshes |
+| Rooms, buildings, streets | Modular kit meshes, or blockout cubes replaced later |
+| Caves, overhangs, arches, cliffs with holes | Meshes (Fab rock and cave kits, Nanite). A landscape cannot make overhangs |
+| Custom shapes by code | Geometry Script (plugin `GeometryScripting`, ask before enabling) or Modeling Mode by hand |
+| Repeating along a line: fences, pipes, cables, roads, rails | Spline mesh actors, or a PCG graph with a `Spline Sampler` node |
+| Large repetition: city blocks, rubble, crates, books on shelves | PCG (`scatter.py` with `"surface": "any"`) or Instanced Static Mesh components |
+
+## Light by kind of place
+
+Lumen does bounce light and reflections by itself: keep it on. Exposure last, with an infinite Post Process Volume.
+
+| Place | Main light | Fill and mood |
+|---|---|---|
+| Interior by day | Sun through windows (Directional Light), Sky Light | Rect Lights at windows only if the inside is too dark; exposure lower than outside |
+| Interior at night | Rect, Spot and Point Lights where real lamps are, warm 2700 to 3500 K (`use_temperature`) | Emissive materials on lamps; each light needs a visible source, or it looks fake |
+| Night city | Street and window lights, emissive signs | Wet ground (low roughness, puddle decals) doubles every light; height fog for glow |
+| Cave or mine | Light only from openings and torches | Strong darkness; Local Fog Volumes in shafts of light; Niagara dust |
+| Underwater | Directional Light from above, blue-green tint in fog | Exponential Height Fog with high density and blue-green colour, caustics from a light function or decal, particles drifting |
+| Space or sci-fi interior | Hard key light, few sources | Sky Atmosphere off in space, black sky, bloom on emissive panels |
+| Desert, snow, beach | Strong sun, bright sky | Lower exposure, high specular sparkle only where wet or icy, heat haze or blowing particles |
+| Stylized | Fewer, softer lights | Flat or toon materials, strong colour grade |
+
+Useful actor classes for `SceneTools.add_to_scene_from_class`: `/Script/Engine.DirectionalLight`, `SkyLight`, `SkyAtmosphere`, `VolumetricCloud`, `ExponentialHeightFog`, `LocalFogVolume`, `PointLight`, `SpotLight`, `RectLight`, `PostProcessVolume`, `DecalActor`, `CineCameraActor`.
+
+## Materials
+
+- Use the project's or Fab's surfaces. Make a material instance per variation; never edit the originals.
+- Scale matters more than detail: a brick 21 cm wide, a floor tile 30 to 60 cm. Check texel size from the camera.
+- Break repetition: world-aligned textures, a second tiling size by distance, vertex paint or decals for dirt and wear.
+- Connect specular and roughness from the textures; a missing input makes everything plastic (see `world.md`, it applies to every surface).
+- Glass, water and other see-through surfaces: Substrate or translucent materials cost a lot; keep them small on screen.
+
+## Performance
+
+Nanite meshes for detailed static geometry, instancing for repeats, few dynamic shadow-casting lights indoors (each costs), and measure with `stat unit` and `stat gpu` from the camera, not from far away.
+
+## Check
+
+From the camera, next to the reference: shapes and composition, light direction and contrast, colour, density of detail, life (particles, movement). Then a moving check for flicker and popping (`troubleshooting.md`).

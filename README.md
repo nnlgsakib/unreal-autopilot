@@ -11,11 +11,11 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | Part | What it does |
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
-| **Skill** | How to work safely in the editor, plus guides for: control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
-| **Recipes** | Gaea maps to Unreal, nature masks, PCG scatter, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
+| **Recipes** | PCG scatter on landscapes or any surface (floors, roofs, caves, ceilings), Gaea maps to Unreal, nature masks, grass types, lake mist, opening cloud, film reel from a shot list, render presets, "can you see the end of the map" check, flicker measurement |
 
 The plugin does not contain the MCP server itself. That is part of Unreal Engine.
 
@@ -52,6 +52,8 @@ Just ask:
 - "The sand looks like plastic, fix it"
 - "Make a 30 second 4K reel of this level, start with a cloud moving away"
 - "Why does Unreal crash when I render?"
+- "Build a rainy neon street at night like this picture"
+- "Make a cave with torches and dust in the light"
 - "Make a new C++ project with a door that opens when the player walks up"
 - "Read the logic of BP_Enemy and make it patrol between two points"
 - "Open Project Settings and turn on ray traced shadows"
@@ -83,6 +85,7 @@ Or call it directly: `/unreal-autopilot:unreal-autopilot`
 | Blueprint guide | Blueprint made, logic written as text, compiled, placed; Play mode printed the expected lines |
 | Niagara guide, `niagara_inspect.py` | System from a template, emitter added, values, HLSL expression, user parameter and link set, placed copy changed, sparks seen in the viewport |
 | `scatter.py`, `volume.py`, `grass_type.py`, `lake_mist.py` | Ran live on a test landscape. Found and fixed: scatter spawned nothing (mesh attribute not set), grass type could not be created by the sandbox |
+| `scatter.py` with `"surface": "any"` | Ran live in an empty project: crates on floor and table tops only, cones hung from a tagged ceiling. Found and fixed: wrong input pin name on the raycast node |
 | `build_reel.py`, `make_render_presets.py` (also from a frame), `pictures.py sheet` | Ran live on a two-shot test sequence; no render started |
 | `make_cloud.py` | Crashed the editor once on a bad path; now stops with a message first (tested). Cloud bank seen in a test shot, sliding away |
 | `ue.py plugin` | Wrote the plugin into a test `.uproject`; the engine's `SetPluginEnabled` tool does not save to disk |

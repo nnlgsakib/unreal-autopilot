@@ -70,6 +70,14 @@ def test_recipes():
     assert sum(c[0] == "PCGToolset.ConnectNodePins" for c in calls) == 9
     mask = next(json.loads(a["jsonParams"]) for n, a in calls if a.get("nativeNodeType") == "Get Texture Data")
     assert mask["colorChannel"] == "Red" and mask["bUseAbsoluteTransform"] and mask["transform"]["scale"]["x"] == 400000
+    _, calls = sandbox("scatter.py", {"meshes": ["/Game/A/SM_Crate"], "name": "Crates", "surface": "any", "area_m": [20, 10], "mask": "",
+                                      "ray": "up", "only_tag": "Ceiling", "per_m2": 0.25})
+    kinds = [json.loads(a["jsonParams"]) | {"k": a["nativeNodeType"]} for n, a in calls if n == "PCGToolset.AddNode"]
+    assert [k["k"] for k in kinds][:3] == ["Create Points Grid", "Transform Points", "World Raycast"] and not any(k["k"] == "Get Texture Data" for k in kinds)
+    assert kinds[0]["gridExtents"] == {"x": 1000, "y": 500, "z": 0} and kinds[0]["cellSize"]["x"] == 200
+    assert kinds[2]["rayDirection"]["z"] == 1 and kinds[2]["worldQueryParams"]["actorTagsList"] == "Ceiling"
+    links = [(a["fromNode"]["refPath"], a["toNode"]["refPath"]) for n, a in calls if n == "PCGToolset.ConnectNodePins"]
+    assert len(links) == 6, links
     r, _ = sandbox("grass_type.py", {"varieties": [{"mesh": "/Game/A/SM_G"}, {"mesh": "/Game/A/SM_H", "density": 3}]})
     assert r["varieties"] == r["wanted"] == 2
     _, calls = sandbox("volume.py", {"partition_cm": 204800, "size_m": [8000, 8000, 1600]}, ["PCGWorldActor_0"])

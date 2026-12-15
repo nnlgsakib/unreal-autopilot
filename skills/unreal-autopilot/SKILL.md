@@ -1,6 +1,6 @@
 ---
 name: unreal-autopilot
-description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, Niagara particle effects (fire, smoke, explosions, fluids), C++ classes and Live Coding, editor panels and dialogs, any asset type, landscapes from Gaea or heightmaps, landscape materials, water, sunset light, fog and mist, PCG forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
+description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, Niagara particle effects (fire, smoke, explosions, fluids), C++ classes and Live Coding, editor panels and dialogs, any asset type, any environment (interiors, cities, caves, sci-fi, underwater, space, stylized, open landscapes from Gaea or heightmaps), lighting for any mood, materials, water, fog and mist, PCG scattering on any surface, forests, Landscape Grass, wind, Sequencer shots and cinematic reels, Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
 license: MIT
 ---
 
@@ -59,7 +59,8 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 |---|---|---|
 | Connect, launch, after a restart | `references/setup.md` | `ue.py` |
 | Calling tools, screenshots, window control, Fab | `references/control.md` | `ue.py`, `bridge.py` |
-| Terrain, ground material, water, sun, fog, colour | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
+| **Any environment**: rooms, buildings, cities, caves, sci-fi, underwater, space, stylized; blockout, light by mood, dressing | `references/environments.md` | `sandbox/scatter.py` (`"surface": "any"`), `sandbox/volume.py` |
+| Open terrain from heightmaps (Gaea, World Machine, real elevation), landscape material, water, sunset, ground mist | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
 | Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
 | Camera shots, reel, sound, render | `references/film.md` | `film/` |
 | Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
@@ -76,6 +77,8 @@ Read the project (`.uproject` modules, `Source`, existing Blueprints with `read_
 
 ## Order for a whole scene
 
-Maps, landscape, **height check by traces**, material, water, light and camera, plants, wind and mist, colour, shots, render presets. Do not start a step before the check of the last one passes. Match a reference picture in this order: skyline, waterline, light direction, exposure, forest cover, foreground.
+Reference, blockout at real scale, camera, real assets, light, dressing, atmosphere, colour, then shots and render presets (`environments.md`). Do not start a step before the check of the last one passes. Match a reference picture in this order: big shapes and silhouette, light direction, exposure, colour, density of detail, foreground.
+
+For open terrain from a heightmap, the ground comes first: maps, landscape, **height check by traces**, landscape material, water (`world.md`).
 
 When the user is not technical: short numbered steps, exact button names, one decision at a time, and a picture of the result.
