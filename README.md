@@ -11,7 +11,7 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 | Part | What it does |
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
-| **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
+| **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), characters (skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |

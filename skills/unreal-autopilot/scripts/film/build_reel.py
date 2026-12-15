@@ -15,6 +15,7 @@ CLOUD = None
 AUDIO = []
 ASPECT = (16, 9)      # (9, 16) for phone video
 SUBSEQUENCES = []     # (sequence path, first frame, end frame), e.g. baked physics
+ANIMATIONS = []       # (actor label in the level, animation path, first frame, end frame): characters acting
 
 
 def ground(x, y):
@@ -38,7 +39,7 @@ def on_ground(p, up, pitch, yaw):
 
 exec(compile(open(args[0], encoding="utf-8").read(), args[0], "exec"))   # SEQUENCE, MAP, FPS, SHOTS, AUDIO, CLOUD
 assert all(a[2] == b[1] for a, b in zip(SHOTS, SHOTS[1:])), "gap or overlap between shots"
-for path in [x[1] for x in AUDIO] + [x[0] for x in SUBSEQUENCES] + ([CLOUD[0]] if CLOUD else []):   # before anything is deleted
+for path in [x[1] for x in AUDIO] + [x[0] for x in SUBSEQUENCES] + [x[1] for x in ANIMATIONS] + ([CLOUD[0]] if CLOUD else []):   # before anything is deleted
     assert u.EditorAssetLibrary.does_asset_exist(path), "missing asset " + path
 
 
@@ -167,6 +168,17 @@ def build():
         s = tr.add_section()
         s.set_sound(u.load_asset(asset))
         s.set_range(a, e)
+    actors = {x.get_actor_label(): x for x in u.get_editor_subsystem(u.EditorActorSubsystem).get_all_level_actors()}
+    held = {}
+    for label, path, a, e in ANIMATIONS:   # one binding per actor; clips on one actor play one after another
+        assert label in actors, "no actor labelled %s in the level" % label
+        if label not in held:
+            held[label] = ls.add_possessable(actors[label]).add_track(u.MovieSceneSkeletalAnimationTrack)
+        s = held[label].add_section()
+        s.set_range(a, e)
+        p = s.get_editor_property("params")
+        p.set_editor_property("animation", u.load_asset(path))
+        s.set_editor_property("params", p)
     for path, a, e in SUBSEQUENCES:
         s = ls.add_track(u.MovieSceneSubTrack).add_section()
         s.set_sequence(u.load_asset(path))

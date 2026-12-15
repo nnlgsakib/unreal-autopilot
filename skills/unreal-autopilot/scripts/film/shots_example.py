@@ -28,3 +28,5 @@ AUDIO = [
 CLOUD = None  # ("/Game/Cinematics/M_OpeningCloud", 600, (80, 0), (580, 50))
 # Other sequences to play inside this one, e.g. physics baked into keys: (path, first frame, end frame).
 SUBSEQUENCES = []  # [("/Game/Props/LS_BoatFloat", 0, 810)]
+# Characters acting: (actor label in the level, animation, first frame, end frame). A costume made by character/dress.py moves with its body.
+ANIMATIONS = []  # [("Hero", "/Game/Characters/Anims/Walk", 0, 240)]
