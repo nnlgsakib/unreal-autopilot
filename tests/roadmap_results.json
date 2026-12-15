@@ -87,7 +87,7 @@
   "when": "2026-12-16"
  },
  "live-suite": {
-  "detail": "15 of 17 live tests pass; still open: packaging, render-crash",
+  "detail": "16 of 18 live tests pass; still open: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
@@ -160,5 +160,13 @@
   "os": "Windows",
   "unreal": "5.8.4",
   "when": "2026-12-15"
+ },
+ "vehicles": {
+  "detail": "car holding W for 4 s: top speed 6.3 m/s (23 km/h), moved 14.0 m",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-16"
  }
 }

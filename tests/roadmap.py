@@ -323,7 +323,12 @@ def abilities(project, tmp):
     return staged(project, "_gas.py", [("setup", 0), ("play", 6), ("use", 2), ("check", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction, "open-worlds": open_worlds, "gas": abilities}
+def vehicles(project, tmp):
+    """game/vehicle.py: the car is the player; holding W in Play mode makes it drive off."""
+    return staged(project, "_vehicle.py", [("setup", 0), ("play", 6), ("start", 1), ("sample", 1), ("sample", 1), ("sample", 1), ("check", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction, "open-worlds": open_worlds, "gas": abilities, "vehicles": vehicles}
 RENDERS = {"render-crash"}
 
 

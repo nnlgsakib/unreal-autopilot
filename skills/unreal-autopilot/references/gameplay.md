@@ -104,6 +104,26 @@ python ue.py py game/ability.py '{"folder": "/Game/MyGame/Abilities", "name": "H
   - In Python, read values with `asc.get_gameplay_attribute_value(attribute)`. `GASToolsets.AbilitySystemInspectorToolset` shows the abilities, tags, effects and attributes of an actor in Play mode.
 - Gameplay tags (cooldowns, states) are stored in the project config, so ask before adding them.
 
+## Vehicles
+
+```
+python ue.py py game/vehicle.py '{"folder": "/Game/MyGame/Car", "name": "Car", "mesh": "/Game/Vehicles/SportsCar/SKM_SportsCar", "front": ["Phys_Wheel_FL", "Phys_Wheel_FR"], "rear": ["Phys_Wheel_BL", "Phys_Wheel_BR"], "use_in_level": false}'
+```
+
+- It needs the plugin `ChaosVehiclesPlugin` (`ue.py plugin ChaosVehiclesPlugin`, then restart; ask first). It also needs a skeletal mesh with one bone per wheel and a physics asset.
+- The engine's Vehicle content pack has two such meshes. It ships with Unreal, so nothing is downloaded. Add it in the editor with Content Browser > Add > Add Feature or Content Pack > Vehicle. It is also the folder `Templates/TemplateResources/Standard/Vehicles/Content` in the engine; copied to `Content/Vehicles`, it gives `/Game/Vehicles/...`.
+- It makes:
+  - the wheel classes: front wheels steer, rear wheels have the handbrake, all four drive
+  - the car, with a camera behind it
+  - the controls: W/S/A/D, arrows, space and gamepad
+  - a controller and a game mode that make the car the player
+- Tested: holding W in Play drove the car 14 m at up to 23 km/h.
+- Facts (5.8, tested):
+  - The engine's default torque curve is empty, so the car gets no power at all. The script sets one.
+  - The mesh needs Simulate Physics on (`body_instance.simulate_physics`).
+  - Compile every Blueprint last, after setting class defaults. A Blueprint that still needs compiling is rebuilt at Play start, and the game mode then came up with the default pawn and controller.
+  - Wheels are not seen to spin or steer without an Animation Blueprint of class VehicleAnimationInstance with a Wheel Controller node. That is made in the editor.
+
 ## Destruction
 
 ```
