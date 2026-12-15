@@ -50,7 +50,7 @@ ITEMS = [   # section, id, title
     ("2. Game development", "ui-umg", "Menus and HUD (UMG)"),
     ("2. Game development", "ai", "Enemies and NPCs: AI controller that chases the player along the navigation mesh"),
     ("2. Game development", "ai-trees", "Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools)"),
-    ("2. Game development", "gas", "Abilities and combat (Gameplay Ability System)"),
+    ("2. Game development", "gas", "Abilities (Gameplay Ability System): effect, ability, granted to a character"),
     ("2. Game development", "game-audio", "Game sound: MetaSounds, 3D sound, music"),
     ("2. Game development", "destruction", "Destruction: meshes fractured into pieces that break in Play"),
     ("2. Game development", "vehicles", "Vehicles (Chaos Vehicles plugin)"),
@@ -318,7 +318,12 @@ def open_worlds(project, tmp):
     return staged(project, "_world.py", [("setup", 2), ("play", 8), ("check", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction, "open-worlds": open_worlds}
+def abilities(project, tmp):
+    """game/ability.py: the player is given the ability at BeginPlay; activating it applies the effect (Health -10)."""
+    return staged(project, "_gas.py", [("setup", 0), ("play", 6), ("use", 2), ("check", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction, "open-worlds": open_worlds, "gas": abilities}
 RENDERS = {"render-crash"}
 
 

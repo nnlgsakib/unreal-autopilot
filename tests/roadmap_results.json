@@ -78,8 +78,16 @@
   "unreal": "5.8.4",
   "when": "2026-12-15"
  },
+ "gas": {
+  "detail": "player got the ability at BeginPlay; activated True; Health 100.0 then 90.0 (effect: -10)",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-16"
+ },
  "live-suite": {
-  "detail": "16 live tests, not passing: packaging, render-crash",
+  "detail": "17 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

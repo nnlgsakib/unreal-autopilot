@@ -1,6 +1,6 @@
 # Roadmap
 
-19 of 35 done.
+20 of 35 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
@@ -32,7 +32,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [x] Menus and HUD (UMG). HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Enemies and NPCs: AI controller that chases the player along the navigation mesh. placed 1513 cm from the player; in Play 252 cm, 4 s later 168 cm (nav volume added by the test) (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools). No test yet
-- [ ] Abilities and combat (Gameplay Ability System). No test yet
+- [x] Abilities (Gameplay Ability System): effect, ability, granted to a character. player got the ability at BeginPlay; activated True; Health 100.0 then 90.0 (effect: -10) (live, Unreal 5.8.4, Windows, 2026-12-16)
 - [x] Game sound: MetaSounds, 3D sound, music. after 4 s in Play: looping MetaSound playing True, one-shot (0.3 s) stopped True, 3D falloff on the loop True (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Destruction: meshes fractured into pieces that break in Play. cube fractured into 12 parts (12 asked); in Play whole at first True, broken after Crumble True (live, Unreal 5.8.4, Windows, 2026-12-16)
 - [ ] Vehicles (Chaos Vehicles plugin). No test yet
@@ -51,5 +51,5 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-16)
 - [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-save, unreal-shot, unreal-status; broken: none (2026-12-16)
-- [ ] Every live test passed in the last live run. **Failing:** 16 live tests, not passing: packaging, render-crash (2026-12-16)
+- [ ] Every live test passed in the last live run. **Failing:** 17 live tests, not passing: packaging, render-crash (2026-12-16)
 - [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-16)

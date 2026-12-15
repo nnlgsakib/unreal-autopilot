@@ -83,6 +83,27 @@ python ue.py py game/sound.py '{"folder": "/Game/MyGame/Audio", "name": "Waterfa
   - `MetaSoundEditorSubsystem.build_to_asset` saves the asset.
 - Sound for films is in `film.md`.
 
+## Abilities (Gameplay Ability System)
+
+```
+python ue.py py game/ability.py '{"folder": "/Game/MyGame/Abilities", "name": "Heal", "attribute": "MyAttributeSet.Health", "amount": 25, "duration": 0, "character": "/Game/MyGame/BP_PlayerCharacter", "start": {"Health": 100}}'
+```
+
+- It makes these assets:
+  - `GE_<name>`: an effect that adds `amount` to the attribute. `duration` 0 is once, a number of seconds is for that long, -1 is until removed.
+  - `GA_<name>`: an ability that commits, applies the effect to its owner, then ends.
+  - With `character`:
+    - an `AbilitySystem` component with starting values from `DT_<name>Start`
+    - a `BPC_<name>Grant` component that gives the ability at BeginPlay
+- Activate it in game logic with `TryActivateAbilitybyClass` on the AbilitySystem. Tested: Health 100 became 90.
+- Facts (5.8, tested):
+  - Attribute sets (Health, Mana...) are C++ only. To try things without C++, use the engine's `AbilitySystemTestAttributeSet`.
+  - The component creates the set only when both the set and a starting table are given. Without the table, the attribute does not exist.
+  - Set `GameplayModifierInfo` and `FGameplayAttribute` with `import_text`, for example `(AttributeName="Health",Attribute=/Script/Module.Set:Health,AttributeOwner="/Script/Module.Set")`.
+  - The ability's event is `"Ability|EventActivateAbility"` in the graph language, and it needs quotes.
+  - In Python, read values with `asc.get_gameplay_attribute_value(attribute)`. `GASToolsets.AbilitySystemInspectorToolset` shows the abilities, tags, effects and attributes of an actor in Play mode.
+- Gameplay tags (cooldowns, states) are stored in the project config, so ask before adding them.
+
 ## Destruction
 
 ```
