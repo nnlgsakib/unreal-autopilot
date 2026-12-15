@@ -52,7 +52,8 @@ ITEMS = [   # section, id, title
     ("2. Game development", "ai-trees", "Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools)"),
     ("2. Game development", "gas", "Abilities and combat (Gameplay Ability System)"),
     ("2. Game development", "game-audio", "Game sound: MetaSounds, 3D sound, music"),
-    ("2. Game development", "destruction-vehicles", "Destruction, vehicles, physics games"),
+    ("2. Game development", "destruction", "Destruction: meshes fractured into pieces that break in Play"),
+    ("2. Game development", "vehicles", "Vehicles (Chaos Vehicles plugin)"),
     ("2. Game development", "multiplayer", "Multiplayer: replication, testing with several players"),
     ("2. Game development", "open-worlds", "Big open worlds: World Partition, HLOD, Data Layers"),
     ("2. Game development", "performance", "Performance: Unreal Insights, GPU profiling, Nanite and Lumen budgets"),
@@ -307,7 +308,12 @@ def multiplayer(project, tmp):
     return staged(project, "_mp.py", [("setup", 0), ("play", 20), ("move", 3), ("check", 0)])
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer}
+def destruction(project, tmp):
+    """game/destructible.py: a cube fractured by a Dataflow graph is whole in Play mode and breaks when crumbled."""
+    return staged(project, "_destruct.py", [("setup", 0), ("play", 6), ("before", 0), ("hit", 2), ("after", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai, "performance": performance, "game-audio": game_audio, "multiplayer": multiplayer, "destruction": destruction}
 RENDERS = {"render-crash"}
 
 

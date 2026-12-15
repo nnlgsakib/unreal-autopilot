@@ -83,6 +83,24 @@ python ue.py py game/sound.py '{"folder": "/Game/MyGame/Audio", "name": "Waterfa
   - `MetaSoundEditorSubsystem.build_to_asset` saves the asset.
 - Sound for films is in `film.md`.
 
+## Destruction
+
+```
+python ue.py py game/destructible.py '{"mesh": "/Game/Props/SM_Crate", "folder": "/Game/MyGame/Destruction", "pieces": [20, 30], "seed": 7, "at": [0, 0, 300]}'
+```
+
+- It makes a Chaos Geometry Collection from the engine's Dataflow template "GC Template StaticMesh": source mesh, Uniform Fracture, terminal. `pieces` sets the min and max Voronoi pieces.
+- Facts (5.8, tested):
+  - The Fracture editor mode has no Python API, but Dataflow does. `DataflowAgentToolset` creates the asset from the template and sets its variable and node values: from Python, through `call_method` on its default object.
+  - Graph nodes are sub-objects named like `<asset>:EmbeddedDataflow.UniformFracture`.
+  - `DataflowBlueprintLibrary.regenerate_asset_from_dataflow(gc)` evaluates the graph.
+  - `get_initial_local_rest_transforms()` on a component counts the parts: the whole plus the pieces.
+- Breaking it in game:
+  - `crumble_active_clusters()` breaks everything (tested)
+  - `apply_external_strain` breaks one spot
+  - a Field System actor makes a radial blast
+  - impacts break it by themselves when they are above the damage threshold
+
 ## Multiplayer
 
 - Test with two players in one editor:

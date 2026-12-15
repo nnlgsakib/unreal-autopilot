@@ -20,7 +20,7 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "character-dress": {
   "detail": "part follows body: True, hand gap 0.00 cm",
@@ -45,6 +45,14 @@
   "os": "Windows",
   "unreal": "5.8.4",
   "when": "2026-12-15"
+ },
+ "destruction": {
+  "detail": "cube fractured into 12 parts (12 asked); in Play whole at first True, broken after Crumble True",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-16"
  },
  "film-animations": {
   "detail": "animation sections in the shot: Tutorial_Walk_Fwd, Tutorial_Idle",
@@ -71,11 +79,11 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "14 live tests, not passing: packaging, render-crash",
+  "detail": "15 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "look-stylize": {
   "detail": "toon, painting, pixel art; problems: none",
@@ -90,7 +98,7 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "multiplayer": {
   "detail": "listen server and client: 2 and 2 players; server moved its player 5 m, client sees it 0 cm from there; play settings restored True",
@@ -105,7 +113,7 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "performance": {
   "detail": "capped at 30 FPS, measured 30.0 FPS over 186 frames (median 33.3 ms, p99 36.63 ms)",
@@ -120,14 +128,14 @@
   "how": "offline",
   "ok": true,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "source-control": {
   "detail": "git: .umap goes to LFS and is lockable: True; Saved and Intermediate ignored, Content kept: True",
   "how": "offline",
   "ok": true,
   "os": "Windows",
-  "when": "2026-12-15"
+  "when": "2026-12-16"
  },
  "ui-umg": {
   "detail": "HUD on screen True, SetScore(7) shows 'Score: 7.0', SetHealth(0.25) bar 0.25; menu on screen True, cursor True, no body True, Quit button ends the game True",
