@@ -18,7 +18,7 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 - [x] Every colour look moves the picture the way its name says (measured with scopes). 11 looks measured; wrong: none (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [ ] Chaos Cloth on a costume part, live (5.8: the pin weight map is painted by hand). No test yet
 - [ ] Groom hair and fur bound to a character, live (needs a groom asset: none ships with the engine). No test yet
-- [ ] MetaHuman created and animated, live. No test yet
+- [ ] MetaHuman created and animated, live (needs Epic sign-in for rigging and the optional MetaHuman content). No test yet
 - [ ] Switchable outfits with Mutable, live (needs a Customizable Object made in the editor: Python cannot build its graph). No test yet
 - [ ] Motion Matching locomotion, live (5.8: the anim graph node is placed by hand). No test yet
 - [ ] Stylized looks checked in a moving render (flicker, speed). No test yet

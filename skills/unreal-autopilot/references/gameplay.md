@@ -190,6 +190,15 @@ python ue.py py game/open_world.py '{"level": "/Game/Maps/L_World", "layers": ["
 - **Hair (groom).** Groom Dataflow templates only process hair that already exists. Hair cannot be made from nothing. Import an Alembic groom, or use MetaHuman hair.
 - **Motion Matching.** The plugin `PoseSearch` gives `PoseSearchDatabase` and its schema in Python. The Motion Matching node, though, goes in an Animation Blueprint's AnimGraph, and anim graph nodes cannot be placed from Python or the 5.8 tools. Add that one node in the editor.
 
+- **MetaHuman (in-editor Creator).** Plugin `MetaHumanCharacter`. Python can do these:
+  - create the character: `AssetTools.create_asset(name, folder, MetaHumanCharacter, MetaHumanCharacterFactoryNew())`
+  - open it for editing: `MetaHumanCharacterEditorSubsystem.try_add_object_to_edit`
+  - shape the body: `get_body_constraints` and `set_body_constraints` give 30 measurements, such as Height
+  - set face, skin, eyes and makeup: `commit_*_settings`
+  - build and place it: `build_meta_human`, `spawn_meta_human_actor`
+
+  A build needs a rigged character, though. Rigging is `request_auto_rigging`, which runs on Epic's online service with the user's Epic account, so ask first. Skin textures need the engine's MetaHuman optional content, a download in the Epic Games Launcher. Without both, the build fails with "Character is not rigged".
+
 ## Automated tests
 
 ```
