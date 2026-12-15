@@ -1,4 +1,12 @@
 {
+ "ai": {
+  "detail": "placed 1513 cm from the player; in Play 252 cm, 4 s later 168 cm (nav volume added by the test)",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
  "automated-tests": {
   "detail": "hidden editor ran the level's tests: {'Bad': 'Fail', 'Good': 'Success'}",
   "how": "live",
@@ -47,7 +55,7 @@
   "when": "2026-12-15"
  },
  "gameplay-basics": {
-  "detail": "player BP_PlayerCharacter_C; W held 2 s moved it 624 cm; mouse turned it 231 deg; save game ok",
+  "detail": "player BP_PlayerCharacter_C; W held 2 s moved it 691 cm; mouse turned it 136 deg; save game ok",
   "how": "live",
   "ok": true,
   "os": "Windows",
@@ -55,7 +63,7 @@
   "when": "2026-12-15"
  },
  "live-suite": {
-  "detail": "10 live tests, not passing: packaging, render-crash",
+  "detail": "11 live tests, not passing: packaging, render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

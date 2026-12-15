@@ -48,7 +48,8 @@ ITEMS = [   # section, id, title
 
     ("2. Game development", "gameplay-basics", "Gameplay basics: Enhanced Input, Game Mode, Player Controller, movement, cameras, save games"),
     ("2. Game development", "ui-umg", "Menus and HUD (UMG)"),
-    ("2. Game development", "ai", "Enemies and NPCs: Behavior Trees, StateTree, navigation"),
+    ("2. Game development", "ai", "Enemies and NPCs: AI controller that chases the player along the navigation mesh"),
+    ("2. Game development", "ai-trees", "Behavior Tree and StateTree editing (not editable from Python or the 5.8 tools)"),
     ("2. Game development", "gas", "Abilities and combat (Gameplay Ability System)"),
     ("2. Game development", "game-audio", "Game sound: MetaSounds, 3D sound, music"),
     ("2. Game development", "destruction-vehicles", "Destruction, vehicles, physics games"),
@@ -254,7 +255,12 @@ def automated_tests(project, tmp):
     return ok(states == {"Good": "Success", "Bad": "Fail"}, "hidden editor ran the level's tests: %s" % (states or "no results"))
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests}
+def ai(project, tmp):
+    """game/enemy.py in Play mode: an enemy placed on a reachable point 4 to 15 m away walks to the player along the navigation mesh."""
+    return staged(project, "_ai.py", [("setup", 15), ("place", 2), ("play", 3), ("first", 4), ("second", 0)])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics, "ui-umg": ui_umg, "packaging": packaging, "automated-tests": automated_tests, "ai": ai}
 RENDERS = {"render-crash"}
 
 

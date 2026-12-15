@@ -63,7 +63,7 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 | Open terrain from heightmaps (Gaea, World Machine, real elevation), landscape material, water, sunset, ground mist | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
 | Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
 | Camera shots, reel, sound, render | `references/film.md` | `film/` |
-| **Gameplay**: player controls (Enhanced Input), character and camera, game mode, save games, menus and HUD (UMG), testing in Play mode, automated and functional tests | `references/gameplay.md` | `game/starter.py`, `game/ui.py`, `game/functional_test.py`, `project/run_tests.py` |
+| **Gameplay**: player controls (Enhanced Input), character and camera, game mode, save games, menus and HUD (UMG), enemies and navigation, testing in Play mode, automated and functional tests | `references/gameplay.md` | `game/starter.py`, `game/ui.py`, `game/enemy.py`, `game/functional_test.py`, `project/run_tests.py` |
 | **Colour grading** and stylized looks: film looks, matching a reference, white balance, LUTs, toon, anime, ink outlines, pixel art, painterly | `references/color.md` (or the `colorist` agent) | `look/grade.py`, `film/pictures.py scopes` |
 | Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
 | Clicking and typing in the editor window | `references/editor-ui.md` | `ue.py ui` |

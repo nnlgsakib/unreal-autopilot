@@ -37,6 +37,18 @@ python ue.py py game/ui.py '{"folder": "/Game/MyGame/UI", "hud_for": "/Game/MyGa
 - A widget's own variables are read with `Variables|<WidgetBlueprintName>|Get<Name>`, not `Variables|Default|...`.
 - To test, in Play mode `unreal.WidgetLibrary.get_all_widgets_of_class(world, cls, False)` finds the widgets on screen, `widget.call_method("SetScore", (7.0,))` calls a function, and `button.on_clicked.broadcast()` clicks a button.
 
+## Enemies and NPCs
+
+```
+python ue.py py game/enemy.py '{"folder": "/Game/MyGame/AI", "name": "Enemy", "speed": 400, "chase_radius": 3000, "at": [800, 0, 100], "nav": [0, 0, 0, 5000]}'
+```
+
+- `BP_<name>AI` is an AI controller. Every frame, when the player is within `chase_radius` cm, it moves to the player. `BP_<name>` is a character that uses it.
+- AI needs a navigation mesh: a Nav Mesh Bounds Volume over the walkable area. `nav` adds one if the level has none, which changes the user's level, so ask first. Press P in the viewport to see the mesh in green.
+- A volume added from Python did not update the mesh by itself. It stayed a 1.6 m patch until the console command `RebuildNavigation` ran, so `enemy.py` runs it.
+- To check reachability: `NavigationSystemV1.project_point_to_navigation(world, point, None, None, extent)` and `get_random_reachable_point_in_radius(world, origin, radius)`. An enemy placed where the mesh does not reach stands still.
+- Behavior Trees and State Trees can only be inspected (`BehaviorTreeTools`, `StateTreeTools`), not edited, from Python or the 5.8 tools. Put the logic in the AI controller's graph, or let the user build the tree and start it with `AI|RunBehaviorTree`.
+
 ## Test in Play mode
 
 1. Start Play mode: `LevelEditorSubsystem.editor_request_begin_play()`. It starts on the next frame, so wait a few seconds before the next script.
