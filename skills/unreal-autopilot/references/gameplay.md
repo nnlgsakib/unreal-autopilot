@@ -1,0 +1,37 @@
+# Gameplay basics: input, player, game mode, save games
+
+## Start
+
+```
+python ue.py py game/starter.py '{"folder": "/Game/MyGame", "camera": "third", "mesh": "/Game/Hero/SK_Hero", "anim_bp": "/Game/Hero/ABP_Hero", "save": {"Score": "float"}, "use_in_level": true}'
+```
+
+It makes, in the folder:
+- input actions `IA_<Folder>_Move`, `_Look`, `_Jump`
+- `IMC_Default`, the key bindings: WASD and arrows, mouse, space, gamepad
+- `BP_PlayerController`, which adds the key bindings for the local player
+- `BP_PlayerCharacter`, with a camera (`third` puts it on a spring arm behind, `first` at eye height), movement, look and jump
+- `BP_GameMode`, which uses both
+- `BP_SaveData`, a save game class with the variables you name
+
+`use_in_level` sets the game mode as the open level's GameMode Override in World Settings. This changes the user's level: ask first. For the whole project, set the default game mode in Project Settings > Maps & Modes (a config change: ask).
+
+Add game logic afterwards with the graph language (`blueprints.md`): health, pickups, doors, score.
+
+## Test in Play mode
+
+1. Start Play mode: `LevelEditorSubsystem.editor_request_begin_play()`. It starts on the next frame, so wait a few seconds before the next script.
+2. In Play mode, `UnrealEditorSubsystem.get_game_world()` gives the running world, and `GameplayStatics.get_player_pawn(world, 0)` gives the player.
+3. Press keys without a person: the console command `Input.+key W` holds W every frame, and `Input.-key W` lets go. For the mouse, use `Input.+key Mouse2D X=5 Y=0`. `Input.+action NAME X=0 Y=1` holds an action directly, but it finds the action by short name only.
+4. Measure the effect (position, rotation, a variable), then stop with `editor_request_end_play()`, and wait again.
+
+`tests/live/_gameplay.py` does all of this.
+
+## Facts found in testing (5.8)
+
+- **Input events pick their action by name.** In the node list, every input action called `IA_Move` has the same id, so a new character listened to the template's `/Game/Input/Actions/IA_Move` and ignored its own. That is why `starter.py` puts the folder name in the action names and checks what the character uses at the end.
+- The graph language attaches event code only to an event's `then` exit. Input events have `Triggered`, `Started` and `Completed` instead, so their nodes are wired by hand with `create_node` and `connect_pins`. When you read such a graph back, the graph language shows the input events empty even when they are wired.
+- A call to a Blueprint's own function, made with `create_node`, can pick a same-named function of another loaded Blueprint. Use engine nodes, or check the pins of the node you made.
+- During Play mode `get_editor_world()` returns None. A console command run with no world crashed the editor. The bridge's `console` uses the Play mode world while playing.
+- Variables of a save game class must be instance editable, or Python and other Blueprints cannot set them.
+- Python cannot reach the Enhanced Input local player subsystem in 5.8 (no `SubsystemBlueprintLibrary`). Use the console commands above.

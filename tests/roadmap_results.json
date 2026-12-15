@@ -38,8 +38,16 @@
   "unreal": "5.8.4",
   "when": "2026-12-15"
  },
+ "gameplay-basics": {
+  "detail": "player BP_PlayerCharacter_C; W held 2 s moved it 624 cm; mouse turned it 231 deg; save game ok",
+  "how": "live",
+  "ok": true,
+  "os": "Windows",
+  "unreal": "5.8.4",
+  "when": "2026-12-15"
+ },
  "live-suite": {
-  "detail": "6 live tests, not passing: render-crash",
+  "detail": "7 live tests, not passing: render-crash",
   "how": "offline",
   "ok": false,
   "os": "Windows",

@@ -26,6 +26,9 @@ The best way to read or write Blueprint logic. Call `get_graph_dsl_docs` once pe
 
 - **Each graph gets its own `write_graph_dsl` call.** Events go to `EventGraph`. A function needs its graph first: `add_function_graph`, then `add_function_param` for each input (`input_param: true`) and output (`false`), then `get_graph` with the function name and write only that `fn` into it. An `fn` sent to `EventGraph` fails with `AddEvent|DoubleIt does not exist`.
 
+- Called from Python, toolset functions only log their errors (`LogScript: Warning`) and return an empty value. Scripts run by the bridge get the errors raised instead. Elsewhere, wrap calls in `toolset_registry.tool_raising_exceptions()`.
+- Input events (Triggered, Started) cannot carry code in the graph language: see `gameplay.md`.
+
 Tested example (`Score` is a float variable made with `add_variable` first). Into `EventGraph`:
 
 ```lisp

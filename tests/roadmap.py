@@ -178,7 +178,22 @@ def render_crash(project, tmp):
     return ok(False, "no crash, but only %d of 30 frames after 10 minutes" % n)
 
 
-OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash}
+def gameplay_basics(project, tmp):
+    """game/starter.py in Play mode: the player is our character, keys are bound, pushed input moves and turns it."""
+    g, err = str(LIVE / "_gameplay.py"), None
+    try:
+        for stage, wait in (("setup", 0), ("play", 12), ("push", 2), ("check", 0)):
+            ue(project, "py", g, stage)
+            time.sleep(wait)
+    except Exception as e:   # still stop Play mode and clean up, then report this first error
+        err = str(e).strip().splitlines()[-1][:200]
+    ue(project, "py", g, "stop")
+    time.sleep(5)
+    r = json.loads(ue(project, "py", g, "finish"))
+    return ok(r["ok"] and not err, (err + "; " if err else "") + r["detail"])
+
+
+OUTSIDE = {"colour-looks": colour_looks, "render-crash": render_crash, "gameplay-basics": gameplay_basics}
 RENDERS = {"render-crash"}
 
 
