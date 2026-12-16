@@ -66,6 +66,7 @@ ITEMS = [   # section, id, title
     ("4. The plugin itself", "more-agents", "Specialist agents: level designer, gameplay programmer, technical artist, QA tester"),
     ("4. The plugin itself", "slash-commands", "Slash commands for common jobs: status, picture of the view, safe save"),
     ("4. The plugin itself", "live-suite", "Every live test passed in the last live run"),
+    ("4. The plugin itself", "scene-plan", "Scene plan: creative direction, breakdown by source, small tasks ticked only with proof"),
     ("4. The plugin itself", "changelog-install", "CHANGELOG.md and an install section in the README"),
 ]
 
@@ -110,6 +111,16 @@ def changelog_install():
               % ("found" if (REPO / "CHANGELOG.md").exists() else "missing", "found" if "\n## Install" in readme else "missing"))
 
 
+def scene_plan():
+    """plan.py refuses ticks without proof and out of order; the guide, agent and command exist and point at real files."""
+    files = [REPO / "skills/unreal-autopilot/references/scene-plan.md", REPO / "agents/art-director.md", REPO / "commands/unreal-plan.md"]
+    bad = [b for f in files[1:] if f.exists() for b in broken_refs(f)] + [f.name + " missing" for f in files if not f.exists()]
+    r = subprocess.run([sys.executable, "-c", "import sys, pathlib, tempfile; sys.path.insert(0, 'tests'); import test_tools as t; "
+                        "d = tempfile.mkdtemp(); t.test_plan(pathlib.Path(d))"], cwd=REPO, capture_output=True, text=True)
+    return ok(r.returncode == 0 and not bad, "plan check, next, proof required, order kept, blocked tasks skipped: %s; broken: %s"
+              % ("pass" if r.returncode == 0 else r.stderr.strip().splitlines()[-1], ", ".join(bad) or "none"))
+
+
 def live_suite(results):
     ids = live_ids()
     bad = [i for i in ids if not results.get(i, {}).get("ok") or results[i].get("how") != "live"]
@@ -133,7 +144,7 @@ def source_control():
                   % ("filter: lfs" in attrs and "lockable: set" in attrs, ignored == ["Saved/Logs/x.log", "Intermediate/a"]))
 
 
-OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install, "source-control": source_control}
+OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install, "source-control": source_control, "scene-plan": scene_plan}
 
 
 # --- tests that drive the editor from outside: pictures and renders --------------------------------------------------

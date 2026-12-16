@@ -12,8 +12,8 @@ It comes from building one real project with Claude: an 8 x 8 km alpine lake at 
 |---|---|
 | **MCP connection** | Connects Claude Code to the MCP server that ships with Unreal 5.8 |
 | **Skill** | How to work safely in the editor, plus guides for: any environment (interiors, cities, caves, sci-fi, underwater, space), gameplay (player controls, character and camera, game mode, save games, menus and HUD, enemies, automated tests), characters (skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman), colour grading and stylized looks (with a `colorist` agent), control, editor window, Blueprints, C++, Niagara effects, new projects and assets, world, nature, film, troubleshooting, and digging through the engine stack |
-| **Agents** | Specialists Claude can hand work to: `colorist` (grading by colour scopes), `level-designer`, `gameplay-programmer` (proves features in Play mode), `technical-artist` (materials, effects, performance), `qa-tester` (plays through, reports bugs with evidence) |
-| **Slash commands** | `/unreal-status`, `/unreal-shot` (picture of the viewport, described), `/unreal-save` (saves everything without dialogs) |
+| **Agents** | Specialists Claude can hand work to: `art-director` (plans a scene from a request or reference picture and builds it task by task), `colorist` (grading by colour scopes), `level-designer`, `gameplay-programmer` (proves features in Play mode), `technical-artist` (materials, effects, performance), `qa-tester` (plays through, reports bugs with evidence) |
+| **Slash commands** | `/unreal-plan` (scene plan progress and next task), `/unreal-status`, `/unreal-shot` (picture of the viewport, described), `/unreal-save` (saves everything without dialogs) |
 | **`ue.py`** | Command line control: status, tools, Python, console, screenshots, log, clicking and typing in the editor window (`ui`), engine folders (`engine`), C++ builds (`build`), plugins (`plugin`). Works even when the MCP connection of your chat is down |
 | **`bridge.py`** | Small helper inside the editor that gives full Unreal Python and returns results |
 | **`new_project.py`** | A new Blueprint or C++ project from the engine's Blank template, with MCP and all toolsets already on |
@@ -48,7 +48,21 @@ Other port: set `UNREAL_MCP_URL`, for example `http://127.0.0.1:8123/mcp`, befor
 
 ## Use
 
-Just ask:
+Just ask. For a scene, a level or a reference picture, Claude first shows a plan and waits for your yes:
+
+1. Creative direction: mood, time of day, light, colours, camera, what the eye sees first.
+2. Every piece of the scene, sorted by where it comes from:
+   - already in your project
+   - from Fab
+   - from Sketchfab
+   - modelled in Unreal
+   - outside CG work (Blender, Gaea, Substance)
+   - steps you do by hand
+   - materials, particles, light, fog, sound and grade
+3. "Waiting on you": what you need to download or click.
+4. Small tasks in order. Each one has a check: a picture, a measurement or a clean log. A task is ticked only with that proof, one at a time. The plan is saved in `<project>/Plans/`, so the next session continues where this one stopped.
+
+Examples:
 
 - "Build a landscape from the Gaea maps in this folder"
 - "The sand looks like plastic, fix it"

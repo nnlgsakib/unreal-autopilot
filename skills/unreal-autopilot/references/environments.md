@@ -4,6 +4,8 @@ The other guides grew out of one outdoor valley. This one is the general method.
 
 ## The method, for every kind of place
 
+Make the scene plan first (`scene-plan.md`): it turns these steps into small tasks with checks, and lists what waits on the user.
+
 1. **Reference.** Ask for pictures or describe the target in a few words: place, time of day, weather, mood, camera height. Write down what the eye notices first.
 2. **Blockout with simple shapes.** Cubes, cylinders and planes from `/Engine/BasicShapes/` with `SceneTools.add_to_scene_from_asset` (location, rotation, scale in the `xform`). 1 unit = 1 cm: a door is about 210 x 90 cm, a ceiling 270 to 300 cm, a street lane 350 cm, a human eye 160 cm. Get size and composition right before any detail. `PrimitiveTools.add_cube/add_sphere/add_cylinder/add_cone` add shapes to an existing actor (one actor per room or building keeps the outliner tidy).
 3. **Camera early.** Put the camera where the picture will be taken (`EditorAppToolset.SetCameraTransform`, or a Cine Camera) and look through it after every step. A place only has to work from where it is seen.

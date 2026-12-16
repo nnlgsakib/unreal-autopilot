@@ -1,6 +1,6 @@
 ---
 name: unreal-autopilot
-description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, Niagara particle effects (fire, smoke, explosions, fluids), characters and anything with bones (import, skeletons, physics bodies, retargeting animations between any skeletons, Animation Blueprints, Control Rig, costumes and outfits, Mutable, cloth, hair and fur, MetaHumans, motion capture, crowds), C++ classes and Live Coding, editor panels and dialogs, any asset type, any environment (interiors, cities, caves, sci-fi, underwater, space, stylized, open landscapes from Gaea or heightmaps), lighting for any mood, materials, water, fog and mist, PCG scattering on any surface, forests, Landscape Grass, wind, Sequencer shots and cinematic reels, colour grading and stylized looks (toon, anime, pixel art, painterly, film looks), Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "make a 4K video from my level".
+description: Drives a live Unreal Engine 5.8+ editor through MCP, a Python bridge, the editor window itself and C++ builds - from a new empty project to a finished game feature or film. Use when the user wants Claude to build, change, inspect, fix or film anything in Unreal - new projects and levels, Blueprints and their logic, Niagara particle effects (fire, smoke, explosions, fluids), characters and anything with bones (import, skeletons, physics bodies, retargeting animations between any skeletons, Animation Blueprints, Control Rig, costumes and outfits, Mutable, cloth, hair and fur, MetaHumans, motion capture, crowds), C++ classes and Live Coding, editor panels and dialogs, any asset type, any environment (interiors, cities, caves, sci-fi, underwater, space, stylized, open landscapes from Gaea or heightmaps), lighting for any mood, materials, water, fog and mist, PCG scattering on any surface, forests, Landscape Grass, wind, Sequencer shots and cinematic reels, colour grading and stylized looks (toon, anime, pixel art, painterly, film looks), Movie Render Queue presets, flicker or plastic-looking materials - or when Unreal MCP will not connect, tools are missing, a build fails, or the editor crashed or ran out of memory and the cause must be found in logs, crash reports or engine source. Also for "control my Unreal", "make a scene like this photo", "plan this scene", "make a 4K video from my level".
 license: MIT
 ---
 
@@ -71,6 +71,7 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 | Particles and effects: fire, smoke, sparks, explosions, magic, rain, fluids | `references/niagara.md` | `sandbox/niagara_inspect.py` |
 | **Characters** and anything with bones: import, skeleton, physics bodies, retargeting, animation, costumes, cloth, hair, MetaHuman, crowds | `references/characters.md` | `character/retarget.py`, `character/dress.py` |
 | C++ classes, modules, compiling | `references/cpp.md` | `ue.py build`, `ue.py engine` |
+| **Scene plan**: creative direction, breakdown of a request or reference picture into props, models, Fab or Sketchfab assets, outside CG work, manual steps, materials, particles; small checked tasks done one by one | `references/scene-plan.md` (or the `art-director` agent) | `project/plan.py` |
 | New project, level or asset from nothing | `references/create.md` | `project/new_project.py` |
 | Finding the real cause in logs, crash reports, engine source, memory | `references/stack.md` | `ue.py engine`, `ue.py log` |
 
@@ -79,6 +80,12 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 Read the project (`.uproject` modules, `Source`, existing Blueprints with `read_graph_dsl`), decide C++ or Blueprint (C++ for systems and speed, Blueprint for content and quick logic), build the smallest version, compile with no warnings, test in Play mode and read the log, then grow it.
 
 ## Order for a whole scene
+
+**Plan first.** For any new scene, level, environment or shot, and for every reference picture, read `references/scene-plan.md` (or use the `art-director` agent):
+1. Write the creative direction and break the scene into every piece: props, what to model, what to get from Fab or Sketchfab, what needs outside CG work or the user's hands, materials, particles, light, atmosphere, sound and grade.
+2. Turn the pieces into small tasks, each with a check.
+3. Show the plan (`project/plan.py check`) and wait for a yes.
+4. Build one task at a time. Tick each task only with proof (`plan.py done`).
 
 Reference, blockout at real scale, camera, real assets, light, dressing, atmosphere, colour, then shots and render presets (`environments.md`). Do not start a step before the check of the last one passes. Match a reference picture in this order: big shapes and silhouette, light direction, exposure, colour, density of detail, foreground.
 

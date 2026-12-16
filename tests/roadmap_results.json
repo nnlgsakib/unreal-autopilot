@@ -102,7 +102,7 @@
   "when": "2026-12-15"
  },
  "more-agents": {
-  "detail": "agents: colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none",
+  "detail": "agents: art-director, colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none",
   "how": "offline",
   "ok": true,
   "os": "Windows",
@@ -139,8 +139,15 @@
   "unreal": "5.8.4",
   "when": "2026-12-15"
  },
+ "scene-plan": {
+  "detail": "plan check, next, proof required, order kept, blocked tasks skipped: pass; broken: none",
+  "how": "offline",
+  "ok": true,
+  "os": "Windows",
+  "when": "2026-12-16"
+ },
  "slash-commands": {
-  "detail": "commands: unreal-save, unreal-shot, unreal-status; broken: none",
+  "detail": "commands: unreal-plan, unreal-save, unreal-shot, unreal-status; broken: none",
   "how": "offline",
   "ok": true,
   "os": "Windows",

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 (2026-12-16)
+
+- Scene plan: a scene, level or reference picture now starts with a plan the user approves (`references/scene-plan.md`):
+  - creative direction
+  - every piece sorted by where it comes from: in the project, Fab, Sketchfab, modelled here, outside CG work, by hand, materials, particles, light, atmosphere, sound, grade
+  - small tasks, each with a check
+- `project/plan.py` checks the plan, writes the page for the user, gives the next task, and ticks a task only with proof and in order.
+- New `art-director` agent and `/unreal-plan` command.
+
 ## 0.8.0 (2026-12-16)
 
 - Enemies and NPCs: `game/enemy.py`, an AI controller that chases the player along the navigation mesh.

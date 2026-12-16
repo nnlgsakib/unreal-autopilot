@@ -5,6 +5,8 @@ The MCP server, the `unreal` module and the sandbox are small stand-ins. Tool in
 import builtins
 import http.server
 import json
+import io
+import contextlib
 import os
 import pathlib
 import sys
@@ -255,12 +257,52 @@ def test_new_things(tmp):
     assert c[1:4] == ["DemoEditor", "Win64" if os.name == "nt" else c[2], "Development"] and c[4].endswith("Demo.uproject"), c
 
 
+
+def test_plan(tmp):
+    sys.path.insert(0, str(ROOT / "project"))
+    import plan
+    d = {"mood": "calm", "time": "sunset", "light": "low sun left", "palette": "teal, orange", "camera": "170 cm, 35 mm",
+         "story": "left in a hurry", "eye_first": ["hut", "boat"]}
+    p = {"title": "Hut", "direction": d, "tasks": [
+        {"id": "B1", "kind": "blockout", "what": "hut", "check": "trace"},
+        {"id": "F1", "kind": "fab", "what": "boat", "check": "placed"},
+        {"id": "C1", "kind": "camera", "what": "camera", "check": "picture", "after": ["B1"]}]}
+    f = tmp / "hut.plan.json"
+    f.write_text(json.dumps(p))
+
+    def run(*a):
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                plan.main(list(a))
+        except SystemExit as e:
+            return "EXIT " + str(e.code)
+        return out.getvalue()
+
+    assert run("check", str(f)).startswith("ok, 3 tasks")
+    page = (tmp / "hut.plan.md").read_text(encoding="utf-8")
+    assert "## Waiting on you" in page and "F1 boat" in page and "## Get from Fab" in page and "0 of 3" in page, page
+    assert run("next", str(f)).startswith("B1 [blockout]")
+    assert "no proof" in run("done", str(f), "B1")
+    assert "does not exist" in run("done", str(f), "B1", str(tmp / "missing.png"))
+    assert "comes after B1" in run("done", str(f), "C1", "picture")
+    (tmp / "b1.png").write_text("x")
+    assert run("done", str(f), "B1", str(tmp / "b1.png")).startswith("B1 done")
+    assert run("next", str(f)).startswith("ASK THE USER: F1")
+    run("block", str(f), "F1", "waiting for the download")
+    assert run("next", str(f)).startswith("C1 [camera]")
+    bad = dict(p, tasks=p["tasks"] + [{"id": "X", "kind": "magic", "what": "x", "check": "", "after": ["Q"]}])
+    f.write_text(json.dumps(bad))
+    out = run("check", str(f))
+    assert "kind must be" in out and "X: no check" in out and "after Q" in out, out
+
+
 if __name__ == "__main__":
     for path in ROOT.rglob("*.py"):
         compile(path.read_text("utf-8"), str(path), "exec")
     test_recipes()
     test_mcp()
-    for t in (test_bridge, test_small_things, test_new_things):
+    for t in (test_bridge, test_small_things, test_new_things, test_plan):
         with tempfile.TemporaryDirectory() as d:
             t(pathlib.Path(d).resolve())
     print("all checks passed")
