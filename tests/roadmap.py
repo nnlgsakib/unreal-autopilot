@@ -66,6 +66,7 @@ ITEMS = [   # section, id, title
     ("4. The plugin itself", "more-agents", "Specialist agents: level designer, gameplay programmer, technical artist, QA tester"),
     ("4. The plugin itself", "slash-commands", "Slash commands for common jobs: status, picture of the view, safe save"),
     ("4. The plugin itself", "live-suite", "Every live test passed in the last live run"),
+    ("4. The plugin itself", "router", "Main skill routes each request to an area skill and agent; plan tasks name theirs"),
     ("4. The plugin itself", "scene-plan", "Scene plan: creative direction, breakdown by source, small tasks ticked only with proof"),
     ("4. The plugin itself", "changelog-install", "CHANGELOG.md and an install section in the README"),
 ]
@@ -121,6 +122,28 @@ def scene_plan():
               % ("pass" if r.returncode == 0 else r.stderr.strip().splitlines()[-1], ", ".join(bad) or "none"))
 
 
+def router():
+    """Every skill has a name matching its folder and working references; the router names every skill; every skill and
+    agent named by the router or by plan.py's task kinds exists."""
+    import re
+    skills = {f.parent.name: f for f in (REPO / "skills").glob("*/SKILL.md")}
+    agents = {f.stem for f in (REPO / "agents").glob("*.md")}
+    bad = [b for f in skills.values() for b in broken_refs(f)]
+    bad += ["%s: name" % n for n, f in skills.items() if "\nname: %s\n" % n not in f.read_text(encoding="utf-8").split("\n---", 1)[0] + "\n"]
+    main = skills["unreal-autopilot"].read_text(encoding="utf-8")
+    route = main[main.index("## Route every request"):]
+    bad += ["router misses " + n for n in skills if n != "unreal-autopilot" and "`%s`" % n not in route]
+    bad += ["router names unknown " + x for x in set(re.findall(r"`(unreal-[\w-]+)`", route)) - set(skills)]
+    bad += ["router names unknown agent " + x for x in set(re.findall(r"`([a-z]+-[a-z-]+)`", route)) - set(skills) - agents if not x.startswith("unreal")]
+    sys.path.insert(0, str(REPO / "skills/unreal-autopilot/scripts/project"))
+    import plan
+    for k, (_, _, sk, ag) in plan.KINDS.items():
+        bad += ["kind %s: skill %s" % (k, sk)] if sk and sk not in skills else []
+        bad += ["kind %s: agent %s" % (k, ag)] if ag and ag not in agents else []
+    return ok(not bad, "%d skills (%s), %d agents, %d task kinds routed; broken: %s"
+              % (len(skills), ", ".join(sorted(skills)), len(agents), len(plan.KINDS), ", ".join(bad) or "none"))
+
+
 def live_suite(results):
     ids = live_ids()
     bad = [i for i in ids if not results.get(i, {}).get("ok") or results[i].get("how") != "live"]
@@ -144,7 +167,7 @@ def source_control():
                   % ("filter: lfs" in attrs and "lockable: set" in attrs, ignored == ["Saved/Logs/x.log", "Intermediate/a"]))
 
 
-OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install, "source-control": source_control, "scene-plan": scene_plan}
+OFFLINE = {"offline-tools": offline_tools, "more-agents": more_agents, "slash-commands": slash_commands, "changelog-install": changelog_install, "source-control": source_control, "scene-plan": scene_plan, "router": router}
 
 
 # --- tests that drive the editor from outside: pictures and renders --------------------------------------------------

@@ -1,12 +1,12 @@
 # Roadmap
 
-22 of 36 done.
+23 of 37 done.
 
 Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/roadmap.py --live PROJECT` (in a throwaway Unreal project). To tick a box, add its test (see the top of `tests/roadmap.py`), not an x.
 
 ## Done so far
 
-- [x] Offline checks of ue.py, bridge, sandbox scripts and recipes. all checks passed (2026-12-16)
+- [x] Offline checks of ue.py, bridge, sandbox scripts and recipes. all checks passed (2026-12-18)
 - [x] Retarget animations between skeletons (`character/retarget.py`). skeleton recognised: True, animations made: 2 of 2, unmatched chains: 0 (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Costume parts follow the body (`character/dress.py`). part follows body: True, hand gap 0.00 cm (live, Unreal 5.8.4, Windows, 2026-12-15)
 - [x] Characters acting in film shots (`ANIMATIONS` in `build_reel.py`). animation sections in the shot: Tutorial_Walk_Fwd, Tutorial_Idle (live, Unreal 5.8.4, Windows, 2026-12-15)
@@ -44,13 +44,14 @@ Ticked only by tests: `python tests/roadmap.py` (offline) and `python tests/road
 
 - [ ] Packaged playable build (Windows first, then Android and consoles). Test written, not run live yet
 - [x] Automation and Functional Tests, run on every change. hidden editor ran the level's tests: {'Bad': 'Fail', 'Good': 'Success'} (live, Unreal 5.8.4, Windows, 2026-12-15)
-- [x] Source control for Unreal: Git LFS or Perforce, file locking. git: .umap goes to LFS and is lockable: True; Saved and Intermediate ignored, Content kept: True (2026-12-16)
+- [x] Source control for Unreal: Git LFS or Perforce, file locking. git: .umap goes to LFS and is lockable: True; Saved and Intermediate ignored, Content kept: True (2026-12-18)
 - [ ] Mobile, VR (OpenXR), localisation. No test yet
 
 ## 4. The plugin itself
 
-- [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: art-director, colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-16)
-- [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-plan, unreal-save, unreal-shot, unreal-status; broken: none (2026-12-16)
-- [ ] Every live test passed in the last live run. **Failing:** 16 of 18 live tests pass; still open: packaging, render-crash (2026-12-16)
-- [x] Scene plan: creative direction, breakdown by source, small tasks ticked only with proof. plan check, next, proof required, order kept, blocked tasks skipped: pass; broken: none (2026-12-16)
-- [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-16)
+- [x] Specialist agents: level designer, gameplay programmer, technical artist, QA tester. agents: art-director, colorist, gameplay-programmer, level-designer, qa-tester, technical-artist; broken: none (2026-12-18)
+- [x] Slash commands for common jobs: status, picture of the view, safe save. commands: unreal-plan, unreal-save, unreal-shot, unreal-status; broken: none (2026-12-18)
+- [ ] Every live test passed in the last live run. **Failing:** 16 of 18 live tests pass; still open: packaging, render-crash (2026-12-18)
+- [x] Main skill routes each request to an area skill and agent; plan tasks name theirs. 9 skills (unreal-autopilot, unreal-characters, unreal-color, unreal-environment, unreal-film, unreal-fix, unreal-gameplay, unreal-scene, unreal-vfx), 6 agents, 20 task kinds routed; broken: none (2026-12-18)
+- [x] Scene plan: creative direction, breakdown by source, small tasks ticked only with proof. plan check, next, proof required, order kept, blocked tasks skipped: pass; broken: none (2026-12-18)
+- [x] CHANGELOG.md and an install section in the README. CHANGELOG.md found, install section found (2026-12-18)

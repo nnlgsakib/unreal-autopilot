@@ -290,7 +290,7 @@ def test_plan(tmp):
     assert run("done", str(f), "B1", str(tmp / "b1.png")).startswith("B1 done")
     assert run("next", str(f)).startswith("ASK THE USER: F1")
     run("block", str(f), "F1", "waiting for the download")
-    assert run("next", str(f)).startswith("C1 [camera]")
+    assert run("next", str(f)).startswith("C1 [camera]") and "skill: unreal-film" in run("next", str(f))
     bad = dict(p, tasks=p["tasks"] + [{"id": "X", "kind": "magic", "what": "x", "check": "", "after": ["Q"]}])
     f.write_text(json.dumps(bad))
     out = run("check", str(f))

@@ -15,24 +15,27 @@ import json
 import pathlib
 import sys
 
-KINDS = {   # kind: (heading on the page, who does it)
-    "blockout": ("Blockout and scale", "agent"),
-    "camera": ("Camera and shots", "agent"),
-    "have": ("Already in the project", "agent"),
-    "fab": ("Get from Fab", "user"),
-    "sketchfab": ("Get from Sketchfab", "user"),
-    "model": ("Model here (shapes, Geometry Script, modeling tools)", "agent"),
-    "cg": ("Needs outside CG work (Blender, ZBrush, Substance, Gaea, motion capture)", "user"),
-    "manual": ("Done by hand in the editor", "user"),
-    "procedural": ("Procedural (PCG scatter, landscape, splines)", "agent"),
-    "material": ("Materials", "agent"),
-    "particle": ("Particles (Niagara)", "agent"),
-    "light": ("Light", "agent"),
-    "atmosphere": ("Atmosphere (fog, clouds, volumes)", "agent"),
-    "animation": ("Animation and characters", "agent"),
-    "sound": ("Sound", "agent"),
-    "grade": ("Colour grade and look", "agent"),
-    "check": ("Checks against the reference", "agent"),
+KINDS = {   # kind: (heading on the page, who does it, skill to load, agent for a long job)
+    "blockout": ("Blockout and scale", "agent", "unreal-environment", "level-designer"),
+    "camera": ("Camera and shots", "agent", "unreal-film", ""),
+    "have": ("Already in the project", "agent", "unreal-environment", "level-designer"),
+    "fab": ("Get from Fab", "user", "unreal-environment", ""),
+    "sketchfab": ("Get from Sketchfab", "user", "unreal-environment", ""),
+    "model": ("Model here (shapes, Geometry Script, modeling tools)", "agent", "unreal-environment", "level-designer"),
+    "cg": ("Needs outside CG work (Blender, ZBrush, Substance, Gaea, motion capture)", "user", "", ""),
+    "manual": ("Done by hand in the editor", "user", "", ""),
+    "procedural": ("Procedural (PCG scatter, landscape, splines)", "agent", "unreal-environment", "level-designer"),
+    "material": ("Materials", "agent", "unreal-environment", "technical-artist"),
+    "particle": ("Particles (Niagara)", "agent", "unreal-vfx", "technical-artist"),
+    "light": ("Light", "agent", "unreal-environment", "technical-artist"),
+    "atmosphere": ("Atmosphere (fog, clouds, volumes)", "agent", "unreal-environment", "technical-artist"),
+    "animation": ("Animation and characters", "agent", "unreal-characters", ""),
+    "gameplay": ("Game features (Blueprints, C++)", "agent", "unreal-gameplay", "gameplay-programmer"),
+    "test": ("Tests in Play mode", "agent", "unreal-gameplay", "qa-tester"),
+    "sound": ("Sound", "agent", "unreal-film", ""),
+    "grade": ("Colour grade and look", "agent", "unreal-color", "colorist"),
+    "fix": ("Fixes (bugs, speed, crashes)", "agent", "unreal-fix", "technical-artist"),
+    "check": ("Checks against the reference", "agent", "unreal-scene", "art-director"),
 }
 DIRECTION = ("mood", "time", "light", "palette", "camera", "story", "eye_first")
 PROOF_FILES = (".png", ".jpg", ".jpeg", ".exr", ".json", ".txt", ".log", ".csv", ".mp4", ".wav")
@@ -76,10 +79,10 @@ def page(p):
     wait = [t for t in tasks if KINDS[t["kind"]][1] == "user" and t.get("status") != "done"]
     if wait:
         L += ["", "## Waiting on you", ""] + ["- **%s** %s (%s)" % (t["id"], t["what"], KINDS[t["kind"]][0].split(" (")[0]) for t in wait]
-    for kind, (head, _) in KINDS.items():
+    for kind, (head, _, skill, _) in KINDS.items():
         rows = [t for t in tasks if t["kind"] == kind]
         if rows:
-            L += ["", "## %s" % head, ""] + ["- %s %s" % (t["id"], t["what"]) + (" (%s)" % t["source"] if t.get("source") else "") for t in rows]
+            L += ["", "## %s" % head, ""] + (["Skill: `%s`" % skill, ""] if skill else []) + ["- %s %s" % (t["id"], t["what"]) + (" (%s)" % t["source"] if t.get("source") else "") for t in rows]
     L += ["", "## Order of work", ""]
     for t in tasks:
         mark = {"done": "[x]", "blocked": "[ ] BLOCKED"}.get(t.get("status"), "[ ]")
@@ -115,8 +118,10 @@ def main(argv):
             print("all done" if not left else "nothing ready; blocked or waiting: " + ", ".join(left))
             return
         t = r[0]
-        who = "ASK THE USER: " if KINDS[t["kind"]][1] == "user" else ""
-        print("%s%s [%s] %s\ndone when: %s" % (who, t["id"], t["kind"], t["what"], t["check"]))
+        _, who, skill, agent = KINDS[t["kind"]]
+        print("%s%s [%s] %s\ndone when: %s" % ("ASK THE USER: " if who == "user" else "", t["id"], t["kind"], t["what"], t["check"]))
+        if skill:
+            print("skill: %s%s" % (skill, "; agent for a long job: " + agent if agent else ""))
         return
     tid = rest[0] if rest else sys.exit("give a task id")
     t = [t for t in p["tasks"] if t["id"] == tid] or sys.exit("no task " + tid)

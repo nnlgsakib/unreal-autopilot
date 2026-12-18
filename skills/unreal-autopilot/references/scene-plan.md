@@ -38,7 +38,8 @@ These go in `direction` in the plan, each one line:
 
 ## 3. Break the scene into pieces
 
-List every piece the picture needs. Give each piece one `kind`; the kind says where it comes from and who does it:
+List every piece the picture needs. Give each piece one `kind`. The kind says where it comes from and who does it. It also
+sets which skill does the task and which agent can take a long job: `plan.py next` prints both. The list is in `plan.py`, `KINDS`.
 
 | kind | Use for | Who |
 |---|---|---|
@@ -56,6 +57,9 @@ List every piece the picture needs. Give each piece one `kind`; the kind says wh
 | `light` | sun, sky, lamps, light by kind of place (`environments.md`) | agent |
 | `atmosphere` | fog, local fog, clouds, volumes, mist | agent |
 | `animation` | characters, motion, cameras that move (`characters.md`, `film.md`) | agent |
+| `gameplay` | game features: controls, doors, pickups, enemies, menus (`gameplay.md`) | agent |
+| `test` | proving a feature or a level in Play mode | agent |
+| `fix` | bugs, low frame rate, crashes found on the way (`troubleshooting.md`) | agent |
 | `sound` | ambience and effects (`gameplay.md` Sound, `film.md`) | agent |
 | `grade` | colour grade and look (`color.md`) | agent |
 | `check` | comparison against the reference | agent |

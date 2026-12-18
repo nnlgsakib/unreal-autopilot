@@ -7,6 +7,8 @@ license: MIT
 # Unreal Autopilot
 
 You operate a running Unreal Editor, and you check your own work by looking at pictures of it.
+This is the core skill and the router. It holds the session start, the work loop and the safety rules, and it sends
+each request to the skill for its area ("Route every request" below).
 `SCRIPTS` below means the `scripts` folder next to this file. Use its absolute path.
 
 ## Start of every session
@@ -53,42 +55,46 @@ Find the cause before you tune. Switch suspects off one at a time (sun, specular
 - Put temporary console values back (`ue.py quality off`).
 - Say what was checked and what was not. "Looks right in a still" is not "works in motion".
 
-## Which guide to read
+## Route every request
 
-| Task | Read | Scripts |
+You are the router. Sort the request by this table, load the skill for its area, and work from that skill. Every skill
+keeps the rules above.
+
+| The request is about | Load skill | Agent for a long job in one area |
 |---|---|---|
-| Connect, launch, after a restart | `references/setup.md` | `ue.py` |
-| Calling tools, screenshots, window control, Fab | `references/control.md` | `ue.py`, `bridge.py` |
-| **Any environment**: rooms, buildings, cities, caves, sci-fi, underwater, space, stylized; blockout, light by mood, dressing | `references/environments.md` | `sandbox/scatter.py` (`"surface": "any"`), `sandbox/volume.py`, `world/cave.py`, `world/water_bounce.py` |
-| Open terrain from heightmaps (Gaea, World Machine, real elevation), landscape material, water, sunset, ground mist | `references/world.md` | `world/`, `sandbox/lake_mist.py` |
-| Trees, rocks, grass, flowers, wind | `references/nature.md` | `world/make_biome_masks.py`, `sandbox/scatter.py`, `sandbox/volume.py`, `sandbox/grass_type.py` |
-| Camera shots, reel, sound, render | `references/film.md` | `film/` |
-| **Gameplay**: player controls (Enhanced Input), character and camera, game mode, save games, menus and HUD (UMG), enemies and navigation, game sound (MetaSounds, 3D), abilities (GAS), vehicles, multiplayer testing, destruction (Chaos fracture), open worlds (World Partition, Data Layers), performance, testing in Play mode, automated and functional tests | `references/gameplay.md` | `game/starter.py`, `game/ui.py`, `game/enemy.py`, `game/sound.py`, `game/ability.py`, `game/vehicle.py`, `game/destructible.py`, `game/open_world.py`, `project/perf.py`, `game/functional_test.py`, `project/run_tests.py` |
-| **Colour grading** and stylized looks: film looks, matching a reference, white balance, LUTs, toon, anime, ink outlines, pixel art, painterly | `references/color.md` (or the `colorist` agent) | `look/grade.py`, `film/pictures.py scopes` |
-| Anything broken, slow, ugly or crashed | `references/troubleshooting.md` | `film/pictures.py`, `ue.py log` |
-| Clicking and typing in the editor window | `references/editor-ui.md` | `ue.py ui` |
-| Blueprints, widgets, data tables, other assets with logic | `references/blueprints.md` | |
-| Particles and effects: fire, smoke, sparks, explosions, magic, rain, fluids | `references/niagara.md` | `sandbox/niagara_inspect.py` |
-| **Characters** and anything with bones: import, skeleton, physics bodies, retargeting, animation, costumes, cloth, hair, MetaHuman, crowds | `references/characters.md` | `character/retarget.py`, `character/dress.py` |
-| C++ classes, modules, compiling | `references/cpp.md` | `ue.py build`, `ue.py engine` |
-| **Scene plan**: creative direction, breakdown of a request or reference picture into props, models, Fab or Sketchfab assets, outside CG work, manual steps, materials, particles; small checked tasks done one by one | `references/scene-plan.md` (or the `art-director` agent) | `project/plan.py` |
-| New project, level or asset from nothing | `references/create.md` | `project/new_project.py` |
-| Finding the real cause in logs, crash reports, engine source, memory | `references/stack.md` | `ue.py engine`, `ue.py log` |
+| A new scene, level, environment or shot; any reference picture to match; "plan this" | `unreal-scene` | `art-director` |
+| Layout, blockout, terrain, buildings, caves, light, materials, water, fog, props, scatter, forests, grass, wind | `unreal-environment` | `level-designer` (layout), `technical-artist` (materials, light) |
+| Game features: controls, characters as players, game modes, menus, AI, sound in a game, abilities, vehicles, destruction, multiplayer, open worlds, Blueprints, C++, tests, packaging | `unreal-gameplay` | `gameplay-programmer`, `qa-tester` |
+| Skeletons, retargeting, animation, costumes, cloth, hair, MetaHuman, crowds | `unreal-characters` | `gameplay-programmer`, `technical-artist` |
+| Particles: fire, smoke, sparks, rain, dust, magic | `unreal-vfx` | `technical-artist` |
+| Cameras, Sequencer, reels, film sound, render presets | `unreal-film` | `colorist` (grade) |
+| Colour grade and stylized looks | `unreal-color` | `colorist` |
+| Broken, slow, crashed, will not connect, errors | `unreal-fix` | `technical-artist`, `qa-tester` |
+| Connecting, launching, clicking in the editor window, a new project | this skill: `references/setup.md`, `references/control.md`, `references/editor-ui.md`, `references/create.md` | none |
 
-## Order for a game feature
+How to route:
+1. **One area**: load its skill and do the job.
+2. **Several areas, a whole scene, or a whole game feature set**: orchestrate through a plan (`unreal-scene`).
+   `project/plan.py next` names the skill and the agent for each task. Load that skill, do the task, prove it, then
+   tick it with `plan.py done`. Then the next task.
+3. **Agents**: hand work to an agent when the user asks for one, or when a job is long and stays in one area, such as a
+   full grade pass, a bug hunt or a whole level layout.
+   - Give the agent the plan file, the task id and its check.
+   - Read its proof yourself before ticking.
+   - Keep jobs that touch the same assets in one place, never two at once. Agents share one editor.
+4. **Unsure** which area: the one whose "Done when" matches what the user will look at. Otherwise ask one question.
 
-Read the project (`.uproject` modules, `Source`, existing Blueprints with `read_graph_dsl`), decide C++ or Blueprint (C++ for systems and speed, Blueprint for content and quick logic), build the smallest version, compile with no warnings, test in Play mode and read the log, then grow it.
+Guides behind the skills, all in `references/`:
+- environments, world and nature
+- gameplay, blueprints and cpp
+- characters
+- niagara
+- film
+- color
+- troubleshooting and stack
+- setup, control, editor-ui and create
+- scene-plan
 
-## Order for a whole scene
-
-**Plan first.** For any new scene, level, environment or shot, and for every reference picture, read `references/scene-plan.md` (or use the `art-director` agent):
-1. Write the creative direction and break the scene into every piece: props, what to model, what to get from Fab or Sketchfab, what needs outside CG work or the user's hands, materials, particles, light, atmosphere, sound and grade.
-2. Turn the pieces into small tasks, each with a check.
-3. Show the plan (`project/plan.py check`) and wait for a yes.
-4. Build one task at a time. Tick each task only with proof (`plan.py done`).
-
-Reference, blockout at real scale, camera, real assets, light, dressing, atmosphere, colour, then shots and render presets (`environments.md`). Do not start a step before the check of the last one passes. Match a reference picture in this order: big shapes and silhouette, light direction, exposure, colour, density of detail, foreground.
-
-For open terrain from a heightmap, the ground comes first: maps, landscape, **height check by traces**, landscape material, water (`world.md`).
+## Talking to the user
 
 When the user is not technical: short numbered steps, exact button names, one decision at a time, and a picture of the result.

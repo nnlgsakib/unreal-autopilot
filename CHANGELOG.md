@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0 (2026-12-18)
+
+- The main skill is now a router. It sorts each request and loads the skill for its area:
+  - `unreal-scene`
+  - `unreal-environment`
+  - `unreal-gameplay`
+  - `unreal-characters`
+  - `unreal-vfx`
+  - `unreal-film`
+  - `unreal-color`
+  - `unreal-fix`
+
+  Each skill names its guides, scripts, the agent for long jobs, and what "done" means. Claude Code can also pick these skills by itself from the request.
+- Work across several areas runs through the scene plan. Each task kind names its skill and agent, and `plan.py next` prints them. New kinds: `gameplay`, `test`, `fix`.
+- Each agent loads the core skill and its area skill.
+- New offline check: every skill, agent and task kind the router names exists.
+
 ## 0.9.0 (2026-12-16)
 
 - Scene plan: a scene, level or reference picture now starts with a plan the user approves (`references/scene-plan.md`):
